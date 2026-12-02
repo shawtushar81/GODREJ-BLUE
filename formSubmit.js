@@ -135,11 +135,16 @@ const countryMap = {
 
 async function getUserIp() {
   try {
-    const response = await fetch("https://api.ipify.org?format=json");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    const response = await fetch("https://api.ipify.org?format=json", {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
     const data = await response.json();
-    return data.ip;
+    return data.ip || "";
   } catch (error) {
-    console.error("Unable to fetch IP:", error);
+    console.warn("Unable to fetch public IP (server will detect IP):", error.message);
     return "";
   }
 }
@@ -641,76 +646,60 @@ const originalUrl =
       },
     };
 
-    fetch("/api/enquiry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-      .then((res) => {
-       
-        return res.json();
-      })
-      .then((result) => {
-        
+    // Store lead in MongoDB (via js/mongodb-config.js) + localStorage fallback, then redirect to thankyou.html
+    try {
+      const isBrochure = download.toLowerCase() === "brochure";
+      const leadRecord = {
+        name: name,
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        phone: `${countryCode} ${phone}`,
+        rawMobile: phone,
+        countryCode: countryCode,
+        country: country,
+        actionType: isBrochure ? "brochure" : "enquiry",
+        downloadBrochure: isBrochure,
+        whatsappConsent: optIn === "Yes",
+        projCode: prjcode,
+        addCode: addCode,
+        landingPageURL: originalUrl,
+        websiteName: websiteName,
+        userIPAddress: ipAddress,
+        createdAt: new Date().toISOString(),
+      };
 
-        const leadId = result?.Id || result?.leadId || result?.[0]?.Id || "LEAD_" + Date.now();
-
-        const baseUrl =
-          window.location.origin +
-          window.location.pathname.replace(/[^/]*$/, "");
-
-
-        let redirect =
-          baseUrl +
-          "thankyou.html?sub_id=" +
-          leadId;
-
-        if (download) {
-          redirect += "&brochure=" + download;
+      let leadId = "LEAD_" + Date.now() + "_" + Math.floor(1000 + Math.random() * 9000);
+      if (typeof window.saveLeadToMongoDB === "function") {
+        const result = await window.saveLeadToMongoDB(leadRecord);
+        if (result && result.leadId) {
+          leadId = result.leadId;
         }
+      } else {
+        const savedLeads = JSON.parse(localStorage.getItem("godrej_blue_leads") || "[]");
+        savedLeads.unshift({ _id: leadId, leadId, ...leadRecord });
+        localStorage.setItem("godrej_blue_leads", JSON.stringify(savedLeads));
+      }
 
-        if (selectedAction.type === "direction") {
-          redirect += "&direction=1";
-        }
+      const baseUrl =
+        window.location.origin +
+        window.location.pathname.replace(/[^/]*$/, "");
 
-        
+      let redirect = baseUrl + "thankyou.html?sub_id=" + leadId;
+      if (download) {
+        redirect += "&brochure=" + download;
+      }
+      if (selectedAction.type === "direction") {
+        redirect += "&direction=1";
+      }
 
-        
-
-        shouldRestoreSubmit = false;
-        window.location.href = redirect;
-
-        selectedAction = { type: "", file: "" };
-      })
-      .catch((err) => {
-        console.warn("API request fallback:", err);
-        const baseUrl =
-          window.location.origin +
-          window.location.pathname.replace(/[^/]*$/, "");
-
-        let redirect =
-          baseUrl +
-          "thankyou.html?sub_id=DEMO" +
-          Math.floor(100000 + Math.random() * 900000);
-
-        if (download) {
-          redirect += "&brochure=" + download;
-        }
-
-        if (selectedAction.type === "direction") {
-          redirect += "&direction=1";
-        }
-
-        shouldRestoreSubmit = false;
-        window.location.href = redirect;
-
-        selectedAction = { type: "", file: "" };
-      })
-      .finally(() => {
-        if (shouldRestoreSubmit) {
-          setSubmitLocked(false);
-        }
-      });
+      shouldRestoreSubmit = false;
+      window.location.href = redirect;
+      selectedAction = { type: "", file: "" };
+    } catch (err) {
+      console.warn("Lead submission / redirect error:", err);
+      setSubmitLocked(false);
+    }
 
   } catch (err) {
     setSubmitLocked(false);

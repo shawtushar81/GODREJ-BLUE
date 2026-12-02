@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Godrej Blue Kolkata | Admin & Leads Portal</title>
-  <link rel="shortcut icon" href="landing_page/assets/images/resources/logo-1.png" type="image/x-icon">
+  <title>Godrej Blue Kolkata | Admin &amp; Leads Portal</title>
+  <link rel="shortcut icon" href="landing_page/assets/images/logo_v1.png" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0a2540;
@@ -15,8 +15,6 @@
       --primary-light: #163e69;
       --accent: #009cb2;
       --accent-hover: #008194;
-      --gold: #c5a059;
-      --gold-light: #f7edd7;
       --bg: #f8fafc;
       --surface: #ffffff;
       --border: #e2e8f0;
@@ -24,516 +22,92 @@
       --text-muted: #64748b;
       --text-light: #94a3b8;
       --success: #10b981;
-      --success-bg: #ecfdf5;
       --warning: #f59e0b;
       --warning-bg: #fffbeb;
       --danger: #ef4444;
       --danger-bg: #fef2f2;
       --info: #3b82f6;
-      --info-bg: #eff6ff;
       --radius: 12px;
       --radius-sm: 8px;
       --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-      --shadow-lg: 0 10px 25px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-      --font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07);
+      --shadow-lg: 0 10px 25px -3px rgb(0 0 0 / 0.1);
+      --font: 'Plus Jakarta Sans', system-ui, sans-serif;
       --mono: 'JetBrains Mono', monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+    .admin-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
 
-    body {
-      font-family: var(--font);
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
+    .navbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; box-shadow: var(--shadow-sm); }
+    .navbar-inner { max-width: 1440px; margin: 0 auto; padding: 0.85rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .brand-group { display: flex; align-items: center; gap: 1rem; }
+    .brand-logo { text-decoration: none; }
+    .logo-badge { background: var(--primary); color: #fff; font-weight: 800; font-size: 1.1rem; padding: 0.4rem 0.75rem; border-radius: var(--radius-sm); }
+    .logo-badge span { color: var(--accent); }
+    .brand-meta h1 { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
+    .brand-meta p { font-size: 0.75rem; color: var(--text-muted); }
 
-    /* Layout */
-    .admin-wrapper {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
+    .nav-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .db-status-pill { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--surface); border: 1px solid var(--border); padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .status-dot.online { background: var(--success); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+    .status-dot.waiting { background: var(--warning); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
 
-    /* Top Navigation Bar */
-    .navbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: var(--shadow-sm);
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.5rem 0.95rem; font-size: 0.84rem; font-weight: 600; border-radius: var(--radius-sm); border: 1px solid transparent; cursor: pointer; text-decoration: none; font-family: inherit; transition: all 0.15s ease; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.2); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.78rem; }
 
-    .navbar-inner {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 0.85rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
+    .main-content { max-width: 1440px; margin: 0 auto; padding: 1.5rem; width: 100%; flex: 1; }
 
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
+    .notice-card { background: var(--warning-bg); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius); padding: 0.95rem 1.2rem; margin-bottom: 1.25rem; font-size: 0.86rem; color: #92400e; }
+    .notice-card.hidden { display: none; }
 
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      text-decoration: none;
-      color: var(--primary);
-    }
-
-    .logo-badge {
-      background: var(--primary);
-      color: #fff;
-      font-weight: 800;
-      font-size: 1.15rem;
-      padding: 0.4rem 0.75rem;
-      border-radius: var(--radius-sm);
-      letter-spacing: -0.5px;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .logo-badge span {
-      color: var(--accent);
-    }
-
-    .brand-meta h1 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--primary);
-      line-height: 1.2;
-    }
-
-    .brand-meta p {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    /* Status Pill */
-    .db-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 0.35rem 0.85rem;
-      border-radius: 9999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: default;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--warning);
-      position: relative;
-    }
-
-    .status-dot.online {
-      background: var(--success);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-    }
-
-    .status-dot.waiting {
-      background: var(--warning);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
-    }
-
-    /* Nav Actions */
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      padding: 0.5rem 1rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.15s ease-in-out;
-      text-decoration: none;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-light);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-accent:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-outline {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-    }
-
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: rgba(239, 68, 68, 0.2);
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .btn-sm {
-      padding: 0.35rem 0.65rem;
-      font-size: 0.78rem;
-    }
-
-    .btn-icon {
-      padding: 0.5rem;
-      width: 36px;
-      height: 36px;
-    }
-
-    /* Main Container */
-    .main-content {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 1.5rem;
-      width: 100%;
-      flex: 1;
-    }
-
-    /* Banner / Notice */
-    .notice-card {
-      background: var(--warning-bg);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      border-radius: var(--radius);
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      font-size: 0.88rem;
-      color: #92400e;
-    }
-
-    .notice-card.hidden {
-      display: none;
-    }
-
-    .notice-text {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .notice-text svg {
-      flex-shrink: 0;
-      color: var(--warning);
-    }
-
-    /* Metrics Grid */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .metric-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .metric-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow);
-    }
-
-    .metric-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 4px;
-      height: 100%;
-      background: var(--primary);
-    }
-
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+    .metric-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--primary); }
     .metric-card.accent::before { background: var(--accent); }
-    .metric-card.gold::before { background: var(--gold); }
-    .metric-card.success::before { background: var(--success); }
     .metric-card.info::before { background: var(--info); }
+    .metric-card.success::before { background: var(--success); }
+    .metric-card.danger::before { background: var(--danger); }
+    .metric-header { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.4px; }
+    .metric-value { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 0.25rem 0; }
+    .metric-card.danger .metric-value { color: #dc2626; }
+    .metric-sub { font-size: 0.75rem; color: var(--text-muted); }
 
-    .metric-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+    .controls-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .search-box { flex: 1; min-width: 240px; }
+    .search-box input { width: 100%; padding: 0.55rem 0.9rem; font-size: 0.88rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #f8fafc; font-family: inherit; outline: none; }
+    .search-box input:focus { background: #fff; border-color: var(--accent); }
 
-    .metric-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f1f5f9;
-      color: var(--primary);
-    }
+    .filter-group { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .filter-pills { display: flex; background: #f1f5f9; padding: 0.25rem; border-radius: var(--radius-sm); gap: 0.2rem; flex-wrap: wrap; }
+    .filter-pill { border: none; background: transparent; padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); border-radius: 6px; cursor: pointer; font-family: inherit; }
+    .filter-pill.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
+    .status-select { padding: 0.5rem 0.85rem; font-size: 0.82rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-weight: 600; font-family: inherit; }
 
-    .metric-value {
-      font-size: 1.85rem;
-      font-weight: 800;
-      color: var(--primary);
-      line-height: 1.1;
-      font-feature-settings: "tnum";
-    }
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .table-title { font-size: 0.98rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; }
+    .count-badge { background: #f1f5f9; color: var(--primary); font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 9999px; }
 
-    .metric-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
+    .table-responsive { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+    thead { background: #f8fafc; border-bottom: 1px solid var(--border); }
+    th { padding: 0.85rem 1rem; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); white-space: nowrap; }
+    td { padding: 0.95rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr.duplicate-ip-row { background: #fff7f7; }
+    tbody tr.duplicate-ip-row:hover { background: #fef2f2; }
 
-    /* Action & Filter Bar */
-    .controls-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-      min-width: 260px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 0.55rem 0.85rem 0.55rem 2.4rem;
-      font-size: 0.88rem;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      outline: none;
-      background: #f8fafc;
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-
-    .search-box input:focus {
-      background: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 156, 178, 0.15);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 0.8rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-light);
-      pointer-events: none;
-    }
-
-    .filter-group {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .filter-pills {
-      display: flex;
-      background: #f1f5f9;
-      padding: 0.25rem;
-      border-radius: var(--radius-sm);
-      gap: 0.2rem;
-    }
-
-    .filter-pill {
-      border: none;
-      background: transparent;
-      padding: 0.35rem 0.75rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.12s ease;
-      font-family: inherit;
-    }
-
-    .filter-pill.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .status-select {
-      padding: 0.5rem 0.85rem;
-      font-size: 0.82rem;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      color: var(--text);
-      outline: none;
-      cursor: pointer;
-      font-weight: 600;
-      font-family: inherit;
-    }
-
-    .status-select:focus {
-      border-color: var(--accent);
-    }
-
-    /* Table Container */
-    .table-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-
-    .table-header {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .table-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .count-badge {
-      background: #f1f5f9;
-      color: var(--primary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: 9999px;
-    }
-
-    .table-responsive {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.85rem;
-    }
-
-    thead {
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      padding: 0.85rem 1rem;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 1rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-      color: var(--text);
-    }
-
-    tbody tr:hover {
-      background: #fbfcfe;
-    }
-
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    /* Table Elements */
+    /* Lead Number & Duplicate IP Red Mark */
     .lead-number-badge {
       font-family: var(--mono);
       font-size: 0.8rem;
@@ -543,40 +117,22 @@
       padding: 0.25rem 0.5rem;
       border-radius: 6px;
       display: inline-block;
+      min-width: 36px;
       text-align: center;
-      min-width: 34px;
       border: 1px solid var(--border);
-      transition: all 0.2s ease;
     }
 
-    /* Red marked when leads have the same IP address */
     .lead-number-badge.duplicate-ip-number {
       background: #fee2e2 !important;
       color: #b91c1c !important;
       border: 1.5px solid #ef4444 !important;
       font-weight: 800 !important;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
       animation: pulseRed 2s infinite ease-in-out;
     }
 
-    .lead-id-tag {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      background: #f1f5f9;
-      color: var(--text-muted);
-      padding: 0.15rem 0.4rem;
-      border-radius: 4px;
-      display: inline-block;
-      border: 1px solid transparent;
-      transition: all 0.2s ease;
-    }
-
-    .lead-id-tag.duplicate-ip-id {
-      background: #fee2e2 !important;
-      color: #b91c1c !important;
-      border: 1px solid #f87171 !important;
-      font-weight: 700 !important;
-    }
+    .lead-id-tag { font-family: var(--mono); font-size: 0.72rem; background: #f1f5f9; color: var(--text-muted); padding: 0.15rem 0.4rem; border-radius: 4px; display: inline-block; }
+    .lead-id-tag.duplicate-ip-id { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; font-weight: 700; }
 
     .duplicate-ip-badge {
       display: inline-flex;
@@ -589,608 +145,137 @@
       font-weight: 700;
       padding: 0.12rem 0.48rem;
       border-radius: 9999px;
-      letter-spacing: 0.2px;
     }
+    .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; display: inline-block; }
+    @keyframes pulseRed { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #ef4444;
-      display: inline-block;
-    }
+    .lead-name { font-weight: 700; color: var(--primary); font-size: 0.92rem; }
+    .contact-cell { display: flex; flex-direction: column; gap: 0.2rem; }
+    .contact-link { color: var(--text); text-decoration: none; font-size: 0.82rem; }
+    .contact-link:hover { color: var(--accent); }
+    .contact-link.wa { color: #16a34a; font-weight: 600; }
 
-    @keyframes pulseRed {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
+    .type-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; }
+    .type-badge.brochure { background: #e0f2fe; color: #0369a1; }
+    .type-badge.enquiry { background: #e0f7fa; color: #00838f; }
 
-    .duplicate-ip-alert-banner {
-      background: #fef2f2;
-      border: 1.5px solid #fca5a5;
-      border-radius: var(--radius-sm);
-      padding: 0.85rem 1.15rem;
-      color: #991b1b;
-      font-size: 0.84rem;
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      margin-bottom: 1rem;
-    }
+    .status-dropdown { padding: 0.3rem 0.6rem; font-size: 0.78rem; font-weight: 700; border-radius: 9999px; border: 1px solid transparent; font-family: inherit; cursor: pointer; }
+    .st-new { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .st-contacted { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+    .st-followup { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .st-sitevisit { background: #faf5ff; color: #7e22ce; border-color: #e9d5ff; }
+    .st-booked { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .st-lost { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
 
-    .duplicate-ip-alert-banner strong {
-      color: #7f1d1d;
-    }
+    .notes-input { width: 100%; min-width: 140px; padding: 0.35rem 0.6rem; font-size: 0.8rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; font-family: inherit; }
+    .notes-input:hover { background: #f8fafc; border-color: var(--border); }
+    .notes-input:focus { background: #fff; border-color: var(--accent); outline: none; }
 
-    .lead-name {
-      font-weight: 700;
-      color: var(--primary);
-      font-size: 0.92rem;
-      line-height: 1.2;
-    }
+    .empty-state { padding: 3.5rem 1.5rem; text-align: center; color: var(--text-muted); }
 
-    .contact-cell {
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(10, 37, 64, 0.6); backdrop-filter: blur(4px); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .modal-backdrop.active { opacity: 1; pointer-events: auto; }
+    .modal-window { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-lg); width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); }
+    .modal-header { padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--primary); }
+    .close-btn { background: transparent; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text-muted); }
+    .modal-body { padding: 1.4rem; display: flex; flex-direction: column; gap: 1rem; }
+    .detail-section { background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; }
+    .detail-section h4 { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.6rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; font-size: 0.84rem; }
+    .detail-item { display: flex; flex-direction: column; gap: 0.1rem; }
+    .detail-label { color: var(--text-muted); font-size: 0.74rem; font-weight: 600; }
+    .detail-value { font-weight: 600; color: var(--primary); word-break: break-word; }
 
-    .contact-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.82rem;
-      transition: color 0.15s ease;
-    }
+    .duplicate-ip-alert-banner { background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: var(--radius-sm); padding: 0.85rem 1rem; color: #991b1b; font-size: 0.84rem; }
 
-    .contact-link:hover {
-      color: var(--accent);
-    }
+    .login-overlay { position: fixed; inset: 0; background: var(--primary-dark); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .login-overlay.hidden { display: none; }
+    .login-card { background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 400px; padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; text-align: center; }
+    .login-form { display: flex; flex-direction: column; gap: 0.9rem; text-align: left; }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .form-group label { font-size: 0.82rem; font-weight: 700; }
+    .form-group input { padding: 0.6rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; }
+    .login-error { background: var(--danger-bg); color: var(--danger); font-size: 0.82rem; font-weight: 600; padding: 0.6rem; border-radius: var(--radius-sm); display: none; }
+    .login-hint { font-size: 0.78rem; color: var(--text-muted); background: #f8fafc; padding: 0.6rem; border-radius: var(--radius-sm); border: 1px dashed var(--border); }
 
-    .contact-link.wa {
-      color: #16a34a;
-      font-weight: 600;
-    }
-
-    .type-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.25rem 0.65rem;
-      border-radius: 9999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .type-badge.brochure {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .type-badge.enquiry {
-      background: #e0f7fa;
-      color: #00838f;
-    }
-
-    /* Status Pill Dropdown inside row */
-    .status-dropdown {
-      padding: 0.3rem 0.6rem;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border-radius: 9999px;
-      border: 1px solid transparent;
-      outline: none;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-
-    .status-dropdown.st-new {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #bfdbfe;
-    }
-
-    .status-dropdown.st-contacted {
-      background: #f0fdfa;
-      color: #0f766e;
-      border-color: #99f6e4;
-    }
-
-    .status-dropdown.st-followup {
-      background: #fffbeb;
-      color: #b45309;
-      border-color: #fde68a;
-    }
-
-    .status-dropdown.st-sitevisit {
-      background: #faf5ff;
-      color: #7e22ce;
-      border-color: #e9d5ff;
-    }
-
-    .status-dropdown.st-booked {
-      background: #ecfdf5;
-      color: #047857;
-      border-color: #a7f3d0;
-    }
-
-    .status-dropdown.st-lost {
-      background: #f8fafc;
-      color: #64748b;
-      border-color: #e2e8f0;
-    }
-
-    /* Notes field */
-    .notes-input {
-      width: 100%;
-      min-width: 150px;
-      padding: 0.35rem 0.6rem;
-      font-size: 0.8rem;
-      border: 1px solid transparent;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      transition: all 0.15s ease;
-      font-family: inherit;
-      color: var(--text);
-    }
-
-    .notes-input:hover {
-      background: #f8fafc;
-      border-color: var(--border);
-    }
-
-    .notes-input:focus {
-      background: #fff;
-      border-color: var(--accent);
-      outline: none;
-      box-shadow: 0 0 0 2px rgba(0, 156, 178, 0.15);
-    }
-
-    .action-btn-group {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    /* Empty state */
-    .empty-state {
-      padding: 4rem 1.5rem;
-      text-align: center;
-      color: var(--text-muted);
-    }
-
-    .empty-state svg {
-      width: 48px;
-      height: 48px;
-      margin-bottom: 1rem;
-      color: var(--text-light);
-    }
-
-    .empty-state h3 {
-      font-size: 1.1rem;
-      color: var(--primary);
-      margin-bottom: 0.35rem;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(10, 37, 64, 0.6);
-      backdrop-filter: blur(4px);
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .modal-backdrop.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal-window {
-      background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-lg);
-      width: 100%;
-      max-width: 600px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      transform: translateY(15px);
-      transition: transform 0.2s ease;
-    }
-
-    .modal-backdrop.active .modal-window {
-      transform: translateY(0);
-    }
-
-    .modal-header {
-      padding: 1.25rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      background: var(--surface);
-      z-index: 10;
-    }
-
-    .modal-header h2 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .close-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 0.35rem;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.12s ease;
-    }
-
-    .close-btn:hover {
-      background: #f1f5f9;
-      color: var(--danger);
-    }
-
-    .modal-body {
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .detail-section {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 1rem;
-    }
-
-    .detail-section h4 {
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.5px;
-      margin-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.35rem;
-    }
-
-    .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.75rem;
-      font-size: 0.84rem;
-    }
-
-    .detail-item {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .detail-label {
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
-    .detail-value {
-      font-weight: 600;
-      color: var(--primary);
-      word-break: break-all;
-    }
-
-    /* Login Screen Modal */
-    .login-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: var(--primary-dark);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-
-    .login-overlay.hidden {
-      display: none;
-    }
-
-    .login-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-lg);
-      width: 100%;
-      max-width: 420px;
-      padding: 2.25rem 2rem;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      text-align: center;
-    }
-
-    .login-brand {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .login-brand h2 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .login-brand p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .login-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      text-align: left;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .form-group label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .form-group input {
-      padding: 0.65rem 0.85rem;
-      font-size: 0.9rem;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      outline: none;
-      transition: all 0.15s ease;
-      font-family: inherit;
-    }
-
-    .form-group input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 156, 178, 0.15);
-    }
-
-    .login-error {
-      background: var(--danger-bg);
-      color: var(--danger);
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 0.65rem;
-      border-radius: var(--radius-sm);
-      display: none;
-    }
-
-    .login-hint {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      background: #f8fafc;
-      padding: 0.6rem;
-      border-radius: var(--radius-sm);
-      border: 1px dashed var(--border);
-      text-align: center;
-    }
-
-    /* Toast */
-    .toast-container {
-      position: fixed;
-      bottom: 1.5rem;
-      right: 1.5rem;
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      pointer-events: none;
-    }
-
-    .toast {
-      background: var(--primary);
-      color: #fff;
-      padding: 0.75rem 1.15rem;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-lg);
-      font-size: 0.85rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      animation: slideIn 0.2s ease forwards;
-      pointer-events: auto;
-    }
-
-    .toast.success { background: #065f46; border-left: 4px solid var(--success); }
-    .toast.error { background: #7f1d1d; border-left: 4px solid var(--danger); }
-    .toast.info { background: var(--primary); border-left: 4px solid var(--accent); }
-
-    @keyframes slideIn {
-      from { transform: translateX(100%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 768px) {
-      .navbar-inner {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .nav-actions {
-        width: 100%;
-        justify-content: flex-end;
-      }
-      .controls-card {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .filter-group {
-        justify-content: space-between;
-      }
-      .detail-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    .toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 1000; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { background: var(--primary); color: #fff; padding: 0.7rem 1.1rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; box-shadow: var(--shadow-lg); }
+    .toast.success { background: #065f46; }
+    .toast.error { background: #7f1d1d; }
   </style>
 </head>
 <body>
-
-  <!-- ============================================== -->
-  <!-- Admin Application Wrapper                      -->
-  <!-- ============================================== -->
-  <div class="admin-wrapper" id="adminApp">
-    
-    <!-- Top Navigation -->
+  <div class="admin-wrapper">
     <header class="navbar">
       <div class="navbar-inner">
         <div class="brand-group">
-          <a href="index.html" class="brand-logo" title="View Landing Page">
-            <div class="logo-badge">
-              GODREJ <span>BLUE</span>
-            </div>
+          <a href="index.html" class="brand-logo">
+            <div class="logo-badge">GODREJ <span>BLUE</span></div>
           </a>
           <div class="brand-meta">
             <h1>Admin Leads Portal</h1>
-            <p>Kolkata &bull; Residential Enquiries &amp; Brochure Captures</p>
+            <p>Enquiries, Brochure Captures &amp; Same-IP Red-Mark Monitor</p>
           </div>
         </div>
-
         <div class="nav-actions">
-          <div class="db-status-pill" id="dbStatusPill" title="Database status">
+          <div class="db-status-pill">
             <span class="status-dot" id="dbStatusDot"></span>
             <span id="dbStatusLabel">Checking Database...</span>
           </div>
-
-          <button class="btn btn-outline" id="refreshBtn" onclick="fetchLeadsData()" title="Reload Leads">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-            Refresh
-          </button>
-
-          <a href="/api/admin/export" class="btn btn-accent" id="exportBtn" title="Download Excel/CSV Spreadsheet">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            Export CSV
-          </a>
-
-          <a href="index.html" target="_blank" class="btn btn-outline btn-icon" title="Preview Landing Page">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
-          </a>
-
-          <button class="btn btn-danger btn-sm" onclick="logout()" title="Sign Out">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-            Logout
-          </button>
+          <button class="btn btn-outline" id="refreshBtn" onclick="fetchLeadsData()">Refresh</button>
+          <a href="/api/admin/export" class="btn btn-accent">Export CSV</a>
+          <a href="index.html" target="_blank" class="btn btn-outline">Site</a>
+          <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
         </div>
       </div>
     </header>
 
-    <!-- Main Content Area -->
     <main class="main-content">
-
-      <!-- Notice Banner (MongoDB password placeholder alert) -->
       <div class="notice-card" id="mongoAlertCard">
-        <div class="notice-text">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span><strong>Notice:</strong> MongoDB Atlas is awaiting password configuration in <code>.env</code>. All leads are currently being saved safely to the local database file (<code>leads.json</code>) and will auto-sync to Atlas once credentials are updated.</span>
-        </div>
+        <strong>Notice:</strong> Replace <code>&lt;db_password&gt;</code> in <code>.env</code> with your MongoDB Atlas password to store leads directly in <code>cluster0.kec0k0p.mongodb.net</code>. Leads are safely backed up to <code>leads.json</code> in the meantime and auto-sync once connected.
       </div>
 
-      <!-- KPI Metrics Cards -->
       <section class="metrics-grid">
         <div class="metric-card">
-          <div class="metric-header">
-            <span>Total Leads</span>
-            <div class="metric-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-          </div>
+          <div class="metric-header">Total Leads</div>
           <div class="metric-value" id="metricTotal">0</div>
-          <div class="metric-sub">Cumulative inquiries captured</div>
+          <div class="metric-sub">All captured enquiries &amp; brochures</div>
         </div>
-
         <div class="metric-card accent">
-          <div class="metric-header">
-            <span>Brochure Downloads</span>
-            <div class="metric-icon" style="color: var(--accent);">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-            </div>
-          </div>
+          <div class="metric-header">Brochure Downloads</div>
           <div class="metric-value" id="metricBrochure">0</div>
-          <div class="metric-sub">Unlocked 38-page official PDF</div>
+          <div class="metric-sub">Official PDF brochure requests</div>
         </div>
-
         <div class="metric-card info">
-          <div class="metric-header">
-            <span>Direct Enquiries</span>
-            <div class="metric-icon" style="color: var(--info);">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            </div>
-          </div>
+          <div class="metric-header">Direct Enquiries</div>
           <div class="metric-value" id="metricEnquiry">0</div>
-          <div class="metric-sub">Site visit &amp; pricing queries</div>
+          <div class="metric-sub">Site visit &amp; pricing enquiries</div>
         </div>
-
         <div class="metric-card success">
-          <div class="metric-header">
-            <span>Today's Leads</span>
-            <div class="metric-icon" style="color: var(--success);">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
-          </div>
+          <div class="metric-header">Today's Leads</div>
           <div class="metric-value" id="metricToday">0</div>
           <div class="metric-sub">Captured in last 24 hours</div>
         </div>
+        <div class="metric-card danger">
+          <div class="metric-header">Same-IP Red Marks</div>
+          <div class="metric-value" id="metricSameIp">0</div>
+          <div class="metric-sub">Leads sharing an IP address</div>
+        </div>
       </section>
 
-      <!-- Search & Filters Toolbar -->
       <section class="controls-card">
         <div class="search-box">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="searchInput" placeholder="Search by name, phone, email, or notes..." oninput="handleSearch()">
+          <input type="text" id="searchInput" placeholder="Search by name, phone, email, IP address, or notes..." oninput="handleSearch()">
         </div>
-
         <div class="filter-group">
           <div class="filter-pills">
             <button class="filter-pill active" data-filter="all" onclick="setFilter('all', this)">All</button>
             <button class="filter-pill" data-filter="brochure" onclick="setFilter('brochure', this)">Brochures</button>
             <button class="filter-pill" data-filter="enquiry" onclick="setFilter('enquiry', this)">Enquiries</button>
             <button class="filter-pill" data-filter="today" onclick="setFilter('today', this)">Today</button>
-            <button class="filter-pill" data-filter="same_ip" onclick="setFilter('same_ip', this)" style="color: #dc2626;">⚠️ Same IP (<span id="sameIpCountBadge">0</span>)</button>
+            <button class="filter-pill" data-filter="same_ip" onclick="setFilter('same_ip', this)" style="color: #dc2626;">&#128308; Same IP (<span id="sameIpCountBadge">0</span>)</button>
           </div>
-
           <select class="status-select" id="statusFilter" onchange="handleStatusFilter()">
             <option value="all">All Statuses</option>
             <option value="New">New</option>
@@ -1203,130 +288,89 @@
         </div>
       </section>
 
-      <!-- Data Table Card -->
       <section class="table-card">
         <div class="table-header">
           <div class="table-title">
             <span>Captured Leads</span>
             <span class="count-badge" id="tableCountBadge">0</span>
           </div>
-          <div style="font-size: 0.8rem; color: var(--text-muted);" id="lastSyncTime">
-            Updated just now
-          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);" id="lastSyncTime">Updated just now</div>
         </div>
-
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th style="width: 55px; text-align: center;">#</th>
-                <th>Lead &amp; Date</th>
+                <th style="width: 65px; text-align: center;">#</th>
+                <th>Lead &amp; IP</th>
                 <th>Contact Details</th>
                 <th>Type</th>
                 <th>Consent</th>
-                <th>Status Pipeline</th>
-                <th>Admin Notes / Remarks</th>
+                <th>Status</th>
+                <th>Notes</th>
                 <th style="text-align: right;">Actions</th>
               </tr>
             </thead>
-            <tbody id="leadsTableBody">
-              <!-- Dynamically populated via JavaScript -->
-            </tbody>
+            <tbody id="leadsTableBody"></tbody>
           </table>
         </div>
-
-        <!-- Empty State -->
         <div class="empty-state" id="emptyState" style="display: none;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
           <h3>No Leads Found</h3>
-          <p>Try modifying your search or filter options.</p>
+          <p>Submit an enquiry or brochure request on the site, or adjust your filters.</p>
         </div>
       </section>
-
     </main>
   </div>
 
-  <!-- ============================================== -->
-  <!-- Lead Details Modal                             -->
-  <!-- ============================================== -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal-window">
       <div class="modal-header">
         <h2 id="modalLeadName">Lead Details</h2>
-        <button class="close-btn" onclick="closeModal()" title="Close">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+        <button class="close-btn" onclick="closeModal()">&times;</button>
       </div>
-      <div class="modal-body" id="modalBody">
-        <!-- Injected via JavaScript -->
-      </div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
 
-  <!-- ============================================== -->
-  <!-- Admin Login Overlay                            -->
-  <!-- ============================================== -->
   <div class="login-overlay" id="loginOverlay">
     <div class="login-card">
-      <div class="login-brand">
-        <div class="logo-badge" style="font-size: 1.25rem;">
-          GODREJ <span>BLUE</span>
-        </div>
-        <h2>Admin Authentication</h2>
-        <p>Sign in to access lead captures &amp; brochure requests</p>
+      <div>
+        <div class="logo-badge" style="display:inline-block; margin-bottom:0.6rem;">GODREJ <span>BLUE</span></div>
+        <h2 style="color: var(--primary);">Admin Authentication</h2>
+        <p style="font-size:0.84rem; color:var(--text-muted);">Sign in to view leads &amp; duplicate IP alerts</p>
       </div>
-
       <div class="login-error" id="loginErrorMsg">Invalid username or password</div>
-
       <form class="login-form" onsubmit="handleLogin(event)">
         <div class="form-group">
           <label for="adminUser">Username</label>
-          <input type="text" id="adminUser" required autofocus>
+          <input type="text" id="adminUser" value="admin" required>
         </div>
         <div class="form-group">
           <label for="adminPass">Password</label>
-          <input type="password" id="adminPass" required>
+          <input type="password" id="adminPass" value="godrej@2026" required>
         </div>
-        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="padding: 0.75rem; margin-top: 0.5rem;">
-          Sign In to Portal
-        </button>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Sign In</button>
       </form>
-
-      <div class="login-hint">
-        Use the credentials configured in your <code>.env</code> file.
-      </div>
+      <div class="login-hint">Default: <code>admin</code> / <code>godrej@2026</code></div>
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- ============================================== -->
-  <!-- JavaScript Application Logic                   -->
-  <!-- ============================================== -->
   <script>
-    // State
     let leadsData = [];
     let currentFilter = 'all';
     let currentStatus = 'all';
     let searchQuery = '';
-    let isDbConnected = false;
 
-    // Toast Helper
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       toast.className = `toast ${type}`;
-      toast.innerHTML = `<span>${msg}</span>`;
+      toast.textContent = msg;
       container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(10px)';
-        setTimeout(() => toast.remove(), 200);
-      }, 3000);
+      setTimeout(() => toast.remove(), 3000);
     }
 
-    // Check Authentication
     function checkAuth() {
       const token = localStorage.getItem('godrej_admin_token');
       const overlay = document.getElementById('loginOverlay');
@@ -1334,22 +378,17 @@
         overlay.classList.remove('hidden');
       } else {
         overlay.classList.add('hidden');
-        fetchLeadsData();
         fetchStats();
+        fetchLeadsData();
       }
     }
 
-    // Handle Login
     async function handleLogin(e) {
       e.preventDefault();
       const username = document.getElementById('adminUser').value.trim();
       const password = document.getElementById('adminPass').value.trim();
-      const btn = document.getElementById('loginSubmitBtn');
       const err = document.getElementById('loginErrorMsg');
-
       err.style.display = 'none';
-      btn.disabled = true;
-      btn.innerText = 'Authenticating...';
 
       try {
         const res = await fetch('/api/admin/login', {
@@ -1358,71 +397,60 @@
           body: JSON.stringify({ username, password })
         });
         const data = await res.json();
-
         if (res.ok && data.success) {
           localStorage.setItem('godrej_admin_token', data.token);
           document.getElementById('loginOverlay').classList.add('hidden');
-          showToast('Welcome back, Administrator!', 'success');
-          fetchLeadsData();
+          showToast('Signed in!', 'success');
           fetchStats();
+          fetchLeadsData();
         } else {
-          err.innerText = data.message || 'Invalid username or password';
+          err.textContent = data.message || 'Invalid credentials';
           err.style.display = 'block';
         }
-      } catch (error) {
-        err.innerText = 'Connection error. Please try again.';
+      } catch {
+        err.textContent = 'Connection error';
         err.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'Sign In to Portal';
       }
     }
 
-    // Logout
     function logout() {
       localStorage.removeItem('godrej_admin_token');
       document.getElementById('loginOverlay').classList.remove('hidden');
-      showToast('Logged out successfully', 'info');
     }
 
-    // Fetch Stats
     async function fetchStats() {
       try {
         const res = await fetch('/api/admin/stats');
         const data = await res.json();
         if (data.success) {
-          document.getElementById('metricTotal').innerText = data.total || 0;
-          document.getElementById('metricBrochure').innerText = data.brochures || 0;
-          document.getElementById('metricEnquiry').innerText = data.enquiries || 0;
-          document.getElementById('metricToday').innerText = data.today || 0;
+          document.getElementById('metricTotal').textContent = data.total || 0;
+          document.getElementById('metricBrochure').textContent = data.brochures || 0;
+          document.getElementById('metricEnquiry').textContent = data.enquiries || 0;
+          document.getElementById('metricToday').textContent = data.today || 0;
+          document.getElementById('metricSameIp').textContent = data.sameIpLeads || 0;
+          document.getElementById('sameIpCountBadge').textContent = data.sameIpLeads || 0;
 
-          // Update DB Status Pill
           const dot = document.getElementById('dbStatusDot');
           const label = document.getElementById('dbStatusLabel');
           const notice = document.getElementById('mongoAlertCard');
-
           if (data.dbConnected) {
             dot.className = 'status-dot online';
-            label.innerText = 'MongoDB Atlas Connected';
+            label.textContent = 'MongoDB Atlas Connected';
             notice.classList.add('hidden');
-            isDbConnected = true;
           } else {
             dot.className = 'status-dot waiting';
-            label.innerText = 'Local Storage (Awaiting Atlas Pass)';
+            label.textContent = 'Local Backup Active';
             notice.classList.remove('hidden');
-            isDbConnected = false;
           }
         }
       } catch (err) {
-        console.error('Error fetching stats:', err);
+        console.error('Stats error:', err);
       }
     }
 
-    // Fetch Leads Data
     async function fetchLeadsData() {
-      const refreshBtn = document.getElementById('refreshBtn');
-      if (refreshBtn) refreshBtn.disabled = true;
-
+      const btn = document.getElementById('refreshBtn');
+      if (btn) btn.disabled = true;
       try {
         const url = new URL('/api/admin/leads', window.location.origin);
         if (currentFilter !== 'all') url.searchParams.set('filter', currentFilter);
@@ -1431,26 +459,22 @@
 
         const res = await fetch(url.toString());
         const data = await res.json();
-
         if (data.success) {
           leadsData = data.leads || [];
           renderTable(leadsData);
-          document.getElementById('tableCountBadge').innerText = leadsData.length;
-          document.getElementById('lastSyncTime').innerText = `Synced at ${new Date().toLocaleTimeString()}`;
+          document.getElementById('tableCountBadge').textContent = leadsData.length;
+          document.getElementById('lastSyncTime').textContent = `Synced at ${new Date().toLocaleTimeString()}`;
         }
       } catch (err) {
-        console.error('Error fetching leads:', err);
-        showToast('Failed to load leads data', 'error');
+        showToast('Failed to load leads', 'error');
       } finally {
-        if (refreshBtn) refreshBtn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
-    // Render Table Rows
     function renderTable(leads) {
       const tbody = document.getElementById('leadsTableBody');
       const empty = document.getElementById('emptyState');
-
       tbody.innerHTML = '';
 
       if (!leads || leads.length === 0) {
@@ -1459,333 +483,131 @@
       }
       empty.style.display = 'none';
 
-      // 1. Calculate duplicate IP addresses across all captured leads
-      const ipCounts = {};
-      leadsData.forEach(l => {
-        const ip = (l.ip || '').trim();
-        if (ip) {
-          ipCounts[ip] = (ipCounts[ip] || 0) + 1;
-        }
-      });
-
-      // Update duplicate IP count badge in filter bar
-      const sameIpTotal = leadsData.filter(l => {
-        const ip = (l.ip || '').trim();
-        return ip && (ipCounts[ip] || 0) > 1;
-      }).length;
-      const countEl = document.getElementById('sameIpCountBadge');
-      if (countEl) countEl.innerText = sameIpTotal;
-
-      // Filter if currentFilter is 'same_ip'
-      let displayLeads = leads;
-      if (currentFilter === 'same_ip') {
-        displayLeads = leads.filter(l => {
-          const ip = (l.ip || '').trim();
-          return ip && (ipCounts[ip] || 0) > 1;
-        });
-      }
-
-      if (!displayLeads || displayLeads.length === 0) {
-        empty.style.display = 'block';
-        return;
-      }
-
-      displayLeads.forEach((lead, index) => {
+      leads.forEach((lead, index) => {
         const tr = document.createElement('tr');
-        
-        // Date formatting
+        const isDup = Boolean(lead.isDuplicateIp);
+        if (isDup) tr.className = 'duplicate-ip-row';
+
         const leadDate = new Date(lead.createdAt || Date.now());
-        const formattedDate = leadDate.toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric'
-        });
-        const formattedTime = leadDate.toLocaleTimeString('en-IN', {
-          hour: '2-digit',
-          minute: '2-digit'
-        });
+        const formattedDate = leadDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        const formattedTime = leadDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
 
-        // Type
         const isBrochure = lead.downloadBrochure || lead.actionType === 'brochure';
-        const typeClass = isBrochure ? 'brochure' : 'enquiry';
-        const typeIcon = isBrochure ? '📄' : '💬';
-        const typeLabel = isBrochure ? 'Brochure' : 'Enquiry';
-
-        // Duplicate IP Detection
-        const ip = (lead.ip || '').trim();
-        const isDuplicateIp = ip && (ipCounts[ip] || 0) > 1;
-        const duplicateCount = ipCounts[ip] || 1;
-
-        // Clean phone for WhatsApp
         const rawDigits = (lead.rawMobile || lead.phone || '').replace(/\D/g, '');
         const waNumber = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
-
-        // Current status
         const status = lead.status || 'New';
-        const statusClass = getStatusClass(status);
 
         tr.innerHTML = `
           <td style="text-align: center;">
-            <span class="lead-number-badge ${isDuplicateIp ? 'duplicate-ip-number' : ''}" title="${isDuplicateIp ? `Duplicate IP: ${escapeHtml(ip)} (${duplicateCount} leads from this IP address)` : `Lead #${index + 1}`}">
+            <span class="lead-number-badge ${isDup ? 'duplicate-ip-number' : ''}" title="${isDup ? `RED MARK: ${lead.sameIpCount} leads from IP ${escapeHtml(lead.ip)}` : `Lead #${index + 1}`}">
               #${index + 1}
             </span>
           </td>
           <td>
             <div class="lead-name">${escapeHtml(lead.name || 'Anonymous')}</div>
             <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">
-              ${formattedDate} &bull; ${formattedTime}
+              ${formattedDate} &bull; ${formattedTime} &bull; IP: <strong style="${isDup ? 'color:#dc2626;' : ''}">${escapeHtml(lead.ip || 'N/A')}</strong>
             </div>
-            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
-              <span class="lead-id-tag ${isDuplicateIp ? 'duplicate-ip-id' : ''}">${escapeHtml(lead._id)}</span>
-              ${isDuplicateIp ? `
-                <span class="duplicate-ip-badge" title="${duplicateCount} submissions share IP: ${escapeHtml(ip)}">
-                  <span class="pulse-dot"></span> Same IP (${duplicateCount})
-                </span>
-              ` : ''}
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">
+              <span class="lead-id-tag ${isDup ? 'duplicate-ip-id' : ''}">${escapeHtml(lead._id)}</span>
+              ${isDup ? `<span class="duplicate-ip-badge"><span class="pulse-dot"></span> Same IP (${lead.sameIpCount})</span>` : ''}
             </div>
           </td>
           <td>
             <div class="contact-cell">
-              <a href="tel:${escapeHtml(lead.phone || '')}" class="contact-link" title="Call">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                ${escapeHtml(lead.phone || 'N/A')}
-              </a>
-              <a href="mailto:${escapeHtml(lead.email || '')}" class="contact-link" title="Send Email">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                ${escapeHtml(lead.email || 'N/A')}
-              </a>
-              ${waNumber ? `
-                <a href="https://wa.me/${waNumber}?text=Hello%20${encodeURIComponent(lead.name || '')}%2C%20thank%20you%20for%20your%20interest%20in%20Godrej%20Blue%20Kolkata." target="_blank" class="contact-link wa" title="Chat on WhatsApp">
-                  <span>🟢 WhatsApp Direct</span>
-                </a>
-              ` : ''}
+              <a href="tel:${escapeHtml(lead.phone || '')}" class="contact-link">${escapeHtml(lead.phone || 'N/A')}</a>
+              <a href="mailto:${escapeHtml(lead.email || '')}" class="contact-link">${escapeHtml(lead.email || 'N/A')}</a>
+              ${waNumber ? `<a href="https://wa.me/${waNumber}" target="_blank" class="contact-link wa">WhatsApp</a>` : ''}
             </div>
           </td>
+          <td><span class="type-badge ${isBrochure ? 'brochure' : 'enquiry'}">${isBrochure ? 'Brochure' : 'Enquiry'}</span></td>
+          <td>${lead.whatsappConsent ? '<span style="color:#16a34a;font-weight:700;">Yes</span>' : '<span style="color:#94a3b8;">No</span>'}</td>
           <td>
-            <span class="type-badge ${typeClass}">
-              <span>${typeIcon}</span>
-              ${typeLabel}
-            </span>
-          </td>
-          <td>
-            ${lead.whatsappConsent ? 
-              `<span style="color: #16a34a; font-size: 0.8rem; font-weight: 700;">✓ Opted In</span>` : 
-              `<span style="color: #94a3b8; font-size: 0.8rem;">No</span>`
-            }
-          </td>
-          <td>
-            <select class="status-dropdown ${statusClass}" onchange="updateLeadStatus('${lead._id}', this.value, this)">
+            <select class="status-dropdown ${getStatusClass(status)}" onchange="updateLeadStatus('${lead._id}', this.value, this)">
               <option value="New" ${status === 'New' ? 'selected' : ''}>New</option>
               <option value="Contacted" ${status === 'Contacted' ? 'selected' : ''}>Contacted</option>
               <option value="In Follow-Up" ${status === 'In Follow-Up' ? 'selected' : ''}>In Follow-Up</option>
               <option value="Site Visit Scheduled" ${status === 'Site Visit Scheduled' ? 'selected' : ''}>Site Visit Scheduled</option>
-              <option value="Booked" ${status === 'Booked' ? 'selected' : ''}>Booked / Converted</option>
+              <option value="Booked" ${status === 'Booked' ? 'selected' : ''}>Booked</option>
               <option value="Not Interested" ${status === 'Not Interested' ? 'selected' : ''}>Not Interested</option>
             </select>
           </td>
           <td>
-            <input type="text" class="notes-input" placeholder="Click to add note..." value="${escapeHtml(lead.notes || '')}" onblur="updateLeadNotes('${lead._id}', this.value)">
+            <input type="text" class="notes-input" placeholder="Add note..." value="${escapeHtml(lead.notes || '')}" onblur="updateLeadNotes('${lead._id}', this.value)">
           </td>
           <td style="text-align: right;">
-            <div class="action-btn-group" style="justify-content: flex-end;">
-              <button class="btn btn-outline btn-sm" onclick="openLeadModal('${lead._id}')" title="View Full Details">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                Details
-              </button>
-              <button class="btn btn-outline btn-sm" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.2);" onclick="deleteLead('${lead._id}')" title="Delete Lead">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </button>
-            </div>
+            <button class="btn btn-outline btn-sm" onclick="openLeadModal('${lead._id}')">Details</button>
+            <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="deleteLead('${lead._id}')">Del</button>
           </td>
         `;
-
         tbody.appendChild(tr);
       });
     }
 
     function getStatusClass(status) {
-      switch (status) {
-        case 'New': return 'st-new';
-        case 'Contacted': return 'st-contacted';
-        case 'In Follow-Up': return 'st-followup';
-        case 'Site Visit Scheduled': return 'st-sitevisit';
-        case 'Booked': return 'st-booked';
-        case 'Not Interested': return 'st-lost';
-        default: return 'st-new';
-      }
+      const map = { 'New': 'st-new', 'Contacted': 'st-contacted', 'In Follow-Up': 'st-followup', 'Site Visit Scheduled': 'st-sitevisit', 'Booked': 'st-booked', 'Not Interested': 'st-lost' };
+      return map[status] || 'st-new';
     }
 
-    // Update Status
-    async function updateLeadStatus(id, newStatus, selectElement) {
-      selectElement.className = `status-dropdown ${getStatusClass(newStatus)}`;
-      try {
-        const res = await fetch(`/api/admin/leads/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: newStatus })
-        });
-        if (res.ok) {
-          showToast(`Status updated to "${newStatus}"`, 'success');
-          fetchStats();
-        } else {
-          showToast('Failed to update status', 'error');
-        }
-      } catch (err) {
-        showToast('Network error updating status', 'error');
-      }
-    }
-
-    // Update Notes
-    async function updateLeadNotes(id, notes) {
-      try {
-        await fetch(`/api/admin/leads/${id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ notes })
-        });
-        showToast('Notes saved', 'info');
-      } catch (err) {
-        console.error('Error updating notes:', err);
-      }
-    }
-
-    // Delete Lead
-    async function deleteLead(id) {
-      if (!confirm('Are you sure you want to permanently delete this lead?')) return;
-      try {
-        const res = await fetch(`/api/admin/leads/${id}`, { method: 'DELETE' });
-        if (res.ok) {
-          showToast('Lead deleted successfully', 'success');
-          fetchLeadsData();
-          fetchStats();
-        } else {
-          showToast('Failed to delete lead', 'error');
-        }
-      } catch (err) {
-        showToast('Error deleting lead', 'error');
-      }
-    }
-
-    // Open Modal
-    function openLeadModal(id) {
-      const lead = leadsData.find(l => l._id === id);
-      if (!lead) return;
-
-      const ip = (lead.ip || '').trim();
-      const ipCounts = {};
-      leadsData.forEach(l => {
-        const itemIp = (l.ip || '').trim();
-        if (itemIp) ipCounts[itemIp] = (ipCounts[itemIp] || 0) + 1;
+    async function updateLeadStatus(id, newStatus, el) {
+      el.className = `status-dropdown ${getStatusClass(newStatus)}`;
+      const res = await fetch(`/api/admin/leads/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
       });
-      const isDuplicate = ip && (ipCounts[ip] || 0) > 1;
-      const dupCount = ipCounts[ip] || 1;
+      if (res.ok) showToast(`Status updated to ${newStatus}`, 'success');
+    }
 
-      document.getElementById('modalLeadName').innerText = `${lead.name || 'Lead'} (${lead._id})`;
-      const modalBody = document.getElementById('modalBody');
+    async function updateLeadNotes(id, notes) {
+      await fetch(`/api/admin/leads/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes })
+      });
+      showToast('Notes saved', 'info');
+    }
 
-      modalBody.innerHTML = `
-        ${isDuplicate ? `
+    async function deleteLead(id) {
+      if (!confirm('Delete this lead?')) return;
+      const res = await fetch(`/api/admin/leads/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        showToast('Lead deleted', 'success');
+        fetchStats();
+        fetchLeadsData();
+      }
+    }
+
+    function openLeadModal(id) {
+      const lead = leadsData.find((l) => l._id === id);
+      if (!lead) return;
+      document.getElementById('modalLeadName').textContent = `${lead.name || 'Lead'} (${lead._id})`;
+      document.getElementById('modalBody').innerHTML = `
+        ${lead.isDuplicateIp ? `
           <div class="duplicate-ip-alert-banner">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <div>
-              <div style="font-weight: 800; font-size: 0.92rem;">⚠️ Duplicate IP Address Alert</div>
-              <div style="font-size: 0.8rem; margin-top: 2px;">This lead shares IP address <code>${escapeHtml(ip)}</code> with <strong>${dupCount - 1} other inquiry submission(s)</strong>.</div>
-            </div>
+            <strong>&#128308; Duplicate IP Red-Mark Alert:</strong> IP <code>${escapeHtml(lead.ip)}</code> has <strong>${lead.sameIpCount} submissions</strong>.
           </div>
         ` : ''}
-
         <div class="detail-section">
           <h4>Customer Information</h4>
           <div class="detail-grid">
-            <div class="detail-item">
-              <span class="detail-label">Full Name</span>
-              <span class="detail-value">${escapeHtml(lead.name || 'N/A')}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">Email Address</span>
-              <span class="detail-value">${escapeHtml(lead.email || 'N/A')}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">Phone Number</span>
-              <span class="detail-value">${escapeHtml(lead.phone || 'N/A')}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">Country</span>
-              <span class="detail-value">${escapeHtml(lead.country || 'India')}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">WhatsApp Opt-in</span>
-              <span class="detail-value">${lead.whatsappConsent ? 'Yes' : 'No'}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">Action Intent</span>
-              <span class="detail-value">${lead.downloadBrochure ? 'Official Brochure PDF' : 'General Enquiry'}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="detail-section">
-          <h4>Marketing &amp; Attribution</h4>
-          <div class="detail-grid">
-            <div class="detail-item">
-              <span class="detail-label">Campaign ID</span>
-              <span class="detail-value">${escapeHtml(lead.campaignId || '95458')}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">Project Code</span>
-              <span class="detail-value">${escapeHtml(lead.projId || 'a1lId000000TNMwIAO')}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">UTM Term</span>
-              <span class="detail-value">${escapeHtml(lead.utmTerm || 'None')}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">UTM Content</span>
-              <span class="detail-value">${escapeHtml(lead.utmContent || 'None')}</span>
-            </div>
-            <div class="detail-item" style="grid-column: span 2;">
-              <span class="detail-label">Google GCLID</span>
-              <span class="detail-value" style="font-size: 0.78rem;">${escapeHtml(lead.gclid || 'Direct / Organic')}</span>
-            </div>
-            <div class="detail-item" style="grid-column: span 2;">
-              <span class="detail-label">Referrer / Source URL</span>
-              <span class="detail-value" style="font-size: 0.78rem;">${escapeHtml(lead.referrer || lead.webUrl || 'Direct Visit')}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="detail-section">
-          <h4>Technical Metadata</h4>
-          <div class="detail-grid">
-            <div class="detail-item">
-              <span class="detail-label">Client IP Address</span>
-              <span class="detail-value" style="${isDuplicate ? 'color: #dc2626; font-weight: 800;' : ''}">
-                ${escapeHtml(lead.ip || 'N/A')} ${isDuplicate ? `<span style="font-size: 0.72rem; color: #dc2626; background: #fee2e2; padding: 2px 7px; border-radius: 4px; margin-left: 6px; font-weight: 700;">⚠️ Same IP (${dupCount})</span>` : ''}
-              </span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">Created At</span>
-              <span class="detail-value">${new Date(lead.createdAt).toLocaleString('en-IN')}</span>
-            </div>
-            <div class="detail-item" style="grid-column: span 2;">
-              <span class="detail-label">Device &amp; User Agent</span>
-              <span class="detail-value" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);">${escapeHtml(lead.userAgent || 'N/A')}</span>
-            </div>
+            <div class="detail-item"><span class="detail-label">Name</span><span class="detail-value">${escapeHtml(lead.name)}</span></div>
+            <div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">${escapeHtml(lead.email)}</span></div>
+            <div class="detail-item"><span class="detail-label">Phone</span><span class="detail-value">${escapeHtml(lead.phone)}</span></div>
+            <div class="detail-item"><span class="detail-label">Type</span><span class="detail-value">${lead.downloadBrochure ? 'Brochure Download' : 'Enquiry'}</span></div>
+            <div class="detail-item"><span class="detail-label">IP Address</span><span class="detail-value" style="${lead.isDuplicateIp ? 'color:#dc2626;' : ''}">${escapeHtml(lead.ip || 'N/A')}</span></div>
+            <div class="detail-item"><span class="detail-label">Created At</span><span class="detail-value">${new Date(lead.createdAt).toLocaleString('en-IN')}</span></div>
           </div>
         </div>
       `;
-
       document.getElementById('detailModal').classList.add('active');
     }
 
-    function closeModal() {
-      document.getElementById('detailModal').classList.remove('active');
-    }
+    function closeModal() { document.getElementById('detailModal').classList.remove('active'); }
 
-    // Filter Handlers
     function setFilter(filter, el) {
       currentFilter = filter;
-      document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
       el.classList.add('active');
       fetchLeadsData();
     }
@@ -1795,31 +617,21 @@
       fetchLeadsData();
     }
 
-    let searchTimeout = null;
+    let searchTimer = null;
     function handleSearch() {
-      clearTimeout(searchTimeout);
-      searchTimeout = setTimeout(() => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
         searchQuery = document.getElementById('searchInput').value.trim();
         fetchLeadsData();
       }, 250);
     }
 
-    // Escape HTML helper
     function escapeHtml(str) {
       if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // Initialize
-    window.addEventListener('DOMContentLoaded', () => {
-      checkAuth();
-    });
+    window.addEventListener('DOMContentLoaded', checkAuth);
   </script>
-
 </body>
 </html>

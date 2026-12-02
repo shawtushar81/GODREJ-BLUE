@@ -1,7 +1,7 @@
 {
   "name": "godrej-blue",
   "version": "1.0.0",
-  "description": "Full stack replica of Godrej Blue Kolkata landing page with Express, MongoDB, and Admin Portal.",
+  "description": "Godrej Blue Kolkata landing page with MongoDB lead collection and duplicate IP detection.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -9,18 +9,12 @@
   "engines": {
     "node": ">=18.0.0"
   },
-  "keywords": [
-    "godrej-blue",
-    "kolkata",
-    "real-estate"
-  ],
-  "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "mongodb": "^7.9.0"
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongodb": "^6.12.0"
   }
 }

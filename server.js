@@ -8,19 +8,18 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 8080;
 const DB_NAME = process.env.DB_NAME || 'godrej_blue';
-const MONGODB_URI = process.env.MONGODB_URI || '';
-const ADMIN_USER = process.env.ADMIN_USER || '';
-const ADMIN_PASS = process.env.ADMIN_PASS || '';
+const MONGODB_URI =
+  process.env.MONGODB_URI ||
+  'mongodb+srv://shawtushar81_db_user:<db_password>@cluster0.kec0k0p.mongodb.net/?compressors=zlib';
+const ADMIN_USER = process.env.ADMIN_USER || 'admin';
+const ADMIN_PASS = process.env.ADMIN_PASS || 'godrej@2026';
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Local backup file for offline / development resilience
 const LEADS_BACKUP_FILE = path.join(__dirname, 'leads.json');
 
-// Helper to get local leads
 function getLocalLeads() {
   try {
     if (fs.existsSync(LEADS_BACKUP_FILE)) {
@@ -33,7 +32,6 @@ function getLocalLeads() {
   return [];
 }
 
-// Helper to save backup lead locally
 function saveLocalBackup(lead) {
   try {
     const leads = getLocalLeads();
@@ -44,11 +42,10 @@ function saveLocalBackup(lead) {
   }
 }
 
-// Helper to update a local lead
 function updateLocalLead(id, updates) {
   try {
     const leads = getLocalLeads();
-    const idx = leads.findIndex(l => l._id === id);
+    const idx = leads.findIndex((l) => l._id === id);
     if (idx !== -1) {
       leads[idx] = { ...leads[idx], ...updates, updatedAt: new Date() };
       fs.writeFileSync(LEADS_BACKUP_FILE, JSON.stringify(leads, null, 2), 'utf-8');
@@ -60,12 +57,11 @@ function updateLocalLead(id, updates) {
   return null;
 }
 
-// Helper to delete a local lead
 function deleteLocalLead(id) {
   try {
     let leads = getLocalLeads();
     const initialLen = leads.length;
-    leads = leads.filter(l => l._id !== id);
+    leads = leads.filter((l) => l._id !== id);
     if (leads.length !== initialLen) {
       fs.writeFileSync(LEADS_BACKUP_FILE, JSON.stringify(leads, null, 2), 'utf-8');
       return true;
@@ -76,7 +72,28 @@ function deleteLocalLead(id) {
   return false;
 }
 
-// MongoDB Client & State
+function annotateDuplicateIps(leads) {
+  const ipCounts = {};
+  leads.forEach((lead) => {
+    const ip = (lead.ip || '').trim();
+    if (ip) {
+      ipCounts[ip] = (ipCounts[ip] || 0) + 1;
+    }
+  });
+
+  return leads.map((lead) => {
+    const ip = (lead.ip || '').trim();
+    const count = ip ? ipCounts[ip] || 1 : 1;
+    const isDuplicateIp = Boolean(ip && count >= 2);
+    return {
+      ...lead,
+      sameIpCount: count,
+      isDuplicateIp,
+      redMark: isDuplicateIp,
+    };
+  });
+}
+
 let dbClient = null;
 let db = null;
 let isConnected = false;
@@ -84,17 +101,12 @@ let isConnected = false;
 async function syncLocalLeadsToMongo() {
   try {
     if (!isConnected || !db || !fs.existsSync(LEADS_BACKUP_FILE)) return;
-    const data = fs.readFileSync(LEADS_BACKUP_FILE, 'utf-8');
-    const localLeads = JSON.parse(data || '[]');
+    const localLeads = getLocalLeads();
     if (localLeads.length === 0) return;
 
     const collection = db.collection('leads');
     for (const lead of localLeads) {
-      await collection.updateOne(
-        { _id: lead._id },
-        { $set: lead },
-        { upsert: true }
-      );
+      await collection.updateOne({ _id: lead._id }, { $set: lead }, { upsert: true });
     }
     console.log(`🔄 [MongoDB] Synced ${localLeads.length} local leads to MongoDB Atlas.`);
   } catch (syncErr) {
@@ -102,68 +114,104 @@ async function syncLocalLeadsToMongo() {
   }
 }
 
+function normalizeMongoUri(uri) {
+  if (!uri) return uri;
+  const match = uri.match(/^(mongodb(?:\+srv)?:\/\/)([^:@]+):(.+)@([^/@]+.*)$/);
+  if (!match) return uri;
+  const [, prefix, user, rawPass, rest] = match;
+  const cleanPass = rawPass.replace(/^<(.+)>$/, '$1');
+  const encodedPass = cleanPass.includes('%') ? cleanPass : encodeURIComponent(cleanPass);
+  return `${prefix}${user}:${encodedPass}@${rest}`;
+}
+
 async function connectToMongo() {
-  // Reload .env if updated
-  require('dotenv').config();
-  const currentUri = process.env.MONGODB_URI || MONGODB_URI;
+  require('dotenv').config({ override: true });
+  const rawUri = process.env.MONGODB_URI || MONGODB_URI;
+  const currentUri = normalizeMongoUri(rawUri);
 
   if (!currentUri || currentUri.includes('<db_password>')) {
     console.log('\n========================================================================');
-    console.log('⚠️  [MongoDB] No usable connection string is configured.');
-    console.log('👉 Set MONGODB_URI in the .env file to enable live Atlas storage.');
-    console.log('   In the meantime, leads will be safely saved locally to leads.json.');
+    console.log('⚠️  [MongoDB] "<db_password>" placeholder detected in .env.');
+    console.log('👉 Replace "<db_password>" with your MongoDB Atlas password in .env');
+    console.log('   to enable live Atlas storage. Local backup (leads.json) is active.');
     console.log('========================================================================\n');
     return;
   }
 
   try {
     console.log('⏳ [MongoDB] Connecting to MongoDB Atlas...');
-    dbClient = new MongoClient(currentUri, {
-      serverSelectionTimeoutMS: 8000,
-    });
+    dbClient = new MongoClient(currentUri, { serverSelectionTimeoutMS: 8000 });
     await dbClient.connect();
     db = dbClient.db(DB_NAME);
     isConnected = true;
-    console.log(`✅ [MongoDB] Successfully connected to database: "${DB_NAME}"`);
+    console.log(`✅ [MongoDB] Connected to database: "${DB_NAME}"`);
 
-    // Ensure index on createdAt and email
-    const collection = db.collection('leads');
-    await collection.createIndex({ createdAt: -1 });
-    await collection.createIndex({ email: 1 });
+    const leadsCollection = db.collection('leads');
+    await leadsCollection.createIndex({ createdAt: -1 });
+    await leadsCollection.createIndex({ email: 1 });
+    await leadsCollection.createIndex({ ip: 1 });
+    await leadsCollection.createIndex({ actionType: 1 });
+    await leadsCollection.createIndex({ status: 1 });
 
-    // Sync any existing offline leads
+    const ipCollection = db.collection('ip_tracking');
+    await ipCollection.createIndex({ ip: 1 }, { unique: true });
+    await ipCollection.createIndex({ isRedMarked: 1 });
+
+    console.log('🗄️  [MongoDB] Database schema initialized: collections "leads" & "ip_tracking"');
     await syncLocalLeadsToMongo();
   } catch (err) {
     isConnected = false;
     console.error('❌ [MongoDB] Connection error:', err.message);
-    console.log('ℹ️  Will retry connecting in 30 seconds. Local backup is active.');
+    console.log('ℹ️  Retrying in 30 seconds. Local backup is active.');
     setTimeout(connectToMongo, 30000);
   }
 }
 
 connectToMongo();
 
-// ==========================================
-// API Endpoints
-// ==========================================
+async function getAllLeads() {
+  if (isConnected && db) {
+    return await db.collection('leads').find().sort({ createdAt: -1 }).toArray();
+  }
+  return getLocalLeads();
+}
 
-// 1. Submit Inquiry / Brochure Request
+// 1. Submit Enquiry / Brochure Download
 app.post('/api/enquiry', async (req, res) => {
   try {
     const body = req.body || {};
     const fd = body.formData || {};
-    
-    // Normalize fields from form or nested formData
-    const name = (body.name || (fd.firstName ? `${fd.firstName} ${fd.lastName || ''}`.trim() : '') || body.txt_firstname || '').trim();
+
+    const name = (
+      body.name ||
+      (fd.firstName ? `${fd.firstName} ${fd.lastName || ''}`.trim() : '') ||
+      body.txt_firstname ||
+      ''
+    ).trim();
     const email = (body.email || fd.email || body.txt_email || '').trim();
-    const rawMobile = (body.mobile || fd.phone || body.txt_mobile || '').toString().trim();
-    const countryCode = (body.countryCode || fd.countryCode || body.txt_countrycode || '+91').toString().trim();
+    const rawMobile = (body.rawMobile || body.mobile || fd.phone || body.txt_mobile || '')
+      .toString()
+      .trim();
+    const countryCode = (body.countryCode || fd.countryCode || body.txt_countrycode || '+91')
+      .toString()
+      .trim();
     const country = (body.country || fd.country || body.txt_country || 'India').trim();
-    const downloadFileType = (body.download_file_type || body.actionType || body.download || fd.download_file_type || '').toString().trim().toLowerCase();
-    const isBrochure = downloadFileType === 'brochure' || body.brochure === 'brochure' || body.isBrochure === true;
+    const downloadFileType = (
+      body.download_file_type ||
+      body.actionType ||
+      body.download ||
+      fd.download_file_type ||
+      ''
+    )
+      .toString()
+      .trim()
+      .toLowerCase();
+    const isBrochure =
+      downloadFileType === 'brochure' ||
+      body.brochure === 'brochure' ||
+      body.downloadBrochure === true;
     const actionType = isBrochure ? 'brochure' : 'enquiry';
 
-    // Validation
     if (!name) {
       return res.status(400).json({ success: false, message: 'Name is required' });
     }
@@ -174,10 +222,22 @@ app.post('/api/enquiry', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Valid mobile number is required' });
     }
 
-    const leadId = 'LEAD_' + Date.now() + '_' + Math.floor(1000 + Math.random() * 9000);
+    const forwardedIp = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    const clientIp = (
+      body.userIPAddress ||
+      fd.userIPAddress ||
+      forwardedIp ||
+      req.socket.remoteAddress ||
+      ''
+    ).trim();
+
+    const leadId =
+      body.leadId ||
+      'LEAD_' + Date.now() + '_' + Math.floor(1000 + Math.random() * 9000);
 
     const leadDoc = {
       _id: leadId,
+      leadId,
       name,
       email,
       phone: `${countryCode} ${rawMobile}`,
@@ -186,55 +246,113 @@ app.post('/api/enquiry', async (req, res) => {
       country,
       actionType,
       downloadBrochure: isBrochure,
-      whatsappConsent: body.whatsapp_check === 'on' || body.whatsapp_check === true || fd.optIn === 'Yes' || body.optIn === 'Yes',
-      campaignId: body.Campaign_ID || fd.property?.addCode || '95458',
-      projId: body.projid || fd.property?.projCode || 'a1lId000000TNMwIAO',
+      whatsappConsent:
+        body.whatsappConsent === true ||
+        body.whatsapp_check === 'on' ||
+        body.whatsapp_check === true ||
+        fd.optIn === 'Yes' ||
+        body.optIn === 'Yes',
+      campaignId: body.addCode || body.Campaign_ID || fd.property?.addCode || '95458',
+      projId: body.projCode || body.projid || fd.property?.projCode || 'a1lId000000TNMwIAO',
       gclid: body.gclid || fd.googleGCLID || '',
       utmTerm: body.utm_term || '',
       utmContent: body.utm_content || '',
       referrer: body.referrer_client || '',
-      webUrl: body.WEB_URL || fd.property?.url || fd.landingPageURL || req.headers.referer || '',
-      ip: fd.userIPAddress || req.headers['x-forwarded-for'] || req.socket.remoteAddress,
+      webUrl:
+        body.websiteName ||
+        body.WEB_URL ||
+        fd.property?.url ||
+        fd.landingPageURL ||
+        req.headers.referer ||
+        '',
+      ip: clientIp,
       userAgent: req.headers['user-agent'] || '',
       status: 'New',
       notes: '',
       createdAt: new Date(),
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
 
-    // Always save local backup
     saveLocalBackup(leadDoc);
 
-    // Save to MongoDB if connected
     let savedToMongo = false;
     if (isConnected && db) {
       try {
         await db.collection('leads').insertOne(leadDoc);
         savedToMongo = true;
-        console.log(`📥 [Lead Captured] ${leadDoc.actionType.toUpperCase()}: ${leadDoc.name} (${leadDoc.phone}) -> Saved to MongoDB Atlas`);
       } catch (dbErr) {
         console.error('⚠️ [MongoDB] Insert error:', dbErr.message);
       }
-    } else {
-      console.log(`📥 [Lead Captured] ${leadDoc.actionType.toUpperCase()}: ${leadDoc.name} (${leadDoc.phone}) -> Saved to local backup (MongoDB waiting for password/connection)`);
     }
 
-    // Response matching SFDC / custom lead format expected by frontend
+    const allLeads = await getAllLeads();
+    const sameIpCount = clientIp
+      ? allLeads.filter((l) => (l.ip || '').trim() === clientIp).length
+      : 1;
+    const isDuplicateIp = sameIpCount >= 2;
+
+    if (isConnected && db && clientIp) {
+      try {
+        await db.collection('ip_tracking').updateOne(
+          { ip: clientIp },
+          {
+            $set: {
+              ip: clientIp,
+              totalSubmissions: sameIpCount,
+              isRedMarked: isDuplicateIp,
+              lastSeenAt: new Date(),
+            },
+            $inc: {
+              enquiryCount: isBrochure ? 0 : 1,
+              brochureCount: isBrochure ? 1 : 0,
+            },
+            $addToSet: { leadIds: leadId },
+          },
+          { upsert: true }
+        );
+
+        await db.collection('leads').updateMany(
+          { ip: clientIp },
+          {
+            $set: {
+              sameIpCount,
+              isDuplicateIp,
+              redMark: isDuplicateIp,
+            },
+          }
+        );
+      } catch (ipErr) {
+        console.warn('⚠️ [MongoDB] ip_tracking update error:', ipErr.message);
+      }
+    }
+
+    if (isDuplicateIp) {
+      console.warn(
+        `🔴 [DUPLICATE IP ALERT] ${actionType.toUpperCase()} from ${clientIp} (${sameIpCount} leads from same IP): ${name}`
+      );
+    } else {
+      console.log(
+        `📥 [Lead Captured] ${actionType.toUpperCase()}: ${name} (${leadDoc.phone}) | IP: ${clientIp || 'N/A'}`
+      );
+    }
+
     return res.status(200).json({
       success: true,
       Id: leadId,
-      leadId: leadId,
+      leadId,
       actionType,
       downloadBrochure: isBrochure,
       savedToDatabase: savedToMongo,
-      message: isBrochure ? 'Brochure request received' : 'Enquiry submitted successfully'
+      isDuplicateIp,
+      redMark: isDuplicateIp,
+      sameIpCount,
+      message: isBrochure ? 'Brochure request received' : 'Enquiry submitted successfully',
     });
-
   } catch (error) {
     console.error('Server error processing lead:', error);
     return res.status(500).json({
       success: false,
-      message: 'Internal server error processing enquiry'
+      message: 'Internal server error processing enquiry',
     });
   }
 });
@@ -243,28 +361,23 @@ app.post('/api/enquiry', async (req, res) => {
 app.get('/api/status', (req, res) => {
   res.json({
     status: 'online',
-    database: isConnected ? 'connected' : 'waiting_for_credentials_or_offline',
-    mongoUriConfigured: Boolean(MONGODB_URI && !MONGODB_URI.includes('<db_password>')),
+    database: isConnected ? 'connected' : 'local_backup_active',
+    mongoUriConfigured: !MONGODB_URI.includes('<db_password>'),
     dbName: DB_NAME,
-    timestamp: new Date()
+    timestamp: new Date(),
   });
 });
 
-// 3. View Leads (API / Dashboard Endpoint)
+// 3. Public/Summary Leads Endpoint
 app.get('/api/leads', async (req, res) => {
   try {
-    let leads = [];
-    if (isConnected && db) {
-      leads = await db.collection('leads').find().sort({ createdAt: -1 }).limit(100).toArray();
-    } else if (fs.existsSync(LEADS_BACKUP_FILE)) {
-      leads = JSON.parse(fs.readFileSync(LEADS_BACKUP_FILE, 'utf-8') || '[]');
-    }
-
+    const rawLeads = await getAllLeads();
+    const leads = annotateDuplicateIps(rawLeads).slice(0, 100);
     res.json({
       success: true,
       count: leads.length,
       source: isConnected ? 'mongodb_atlas' : 'local_backup',
-      leads
+      leads,
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -274,127 +387,98 @@ app.get('/api/leads', async (req, res) => {
 // ==========================================
 // Admin Panel Endpoints
 // ==========================================
-
-// Route to Admin Panel HTML
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
-// Admin Login
 app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body || {};
-  const adminUser = process.env.ADMIN_USER || ADMIN_USER;
-  const adminPass = process.env.ADMIN_PASS || ADMIN_PASS;
-  if (adminUser && adminPass && username === adminUser && password === adminPass) {
+  if (
+    username === (process.env.ADMIN_USER || ADMIN_USER) &&
+    password === (process.env.ADMIN_PASS || ADMIN_PASS)
+  ) {
     const token = 'tok_' + Buffer.from(`${username}:${Date.now()}`).toString('base64');
     return res.json({
       success: true,
       token,
       user: { username, role: 'Administrator' },
-      message: 'Authentication successful'
+      message: 'Authentication successful',
     });
   }
   return res.status(401).json({
     success: false,
-    message: 'Invalid username or password'
+    message: 'Invalid username or password',
   });
 });
 
-// Admin Metrics & Stats
 app.get('/api/admin/stats', async (req, res) => {
   try {
-    let leads = [];
-    if (isConnected && db) {
-      leads = await db.collection('leads').find().toArray();
-    } else {
-      leads = getLocalLeads();
-    }
-
+    const leads = annotateDuplicateIps(await getAllLeads());
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
 
-    const total = leads.length;
-    const brochures = leads.filter(l => l.downloadBrochure || l.actionType === 'brochure').length;
-    const enquiries = leads.filter(l => !l.downloadBrochure && l.actionType !== 'brochure').length;
-    const today = leads.filter(l => new Date(l.createdAt) >= todayStart).length;
-    const siteVisits = leads.filter(l => l.status === 'Site Visit Scheduled').length;
-    const booked = leads.filter(l => l.status === 'Booked' || l.status === 'Converted').length;
-
     res.json({
       success: true,
-      total,
-      brochures,
-      enquiries,
-      today,
-      siteVisits,
-      booked,
-      dbStatus: isConnected ? 'Connected (MongoDB Atlas)' : 'Local Storage Active (Awaiting MongoDB Password)',
-      dbConnected: isConnected
+      total: leads.length,
+      brochures: leads.filter((l) => l.downloadBrochure || l.actionType === 'brochure').length,
+      enquiries: leads.filter((l) => !l.downloadBrochure && l.actionType !== 'brochure').length,
+      today: leads.filter((l) => new Date(l.createdAt) >= todayStart).length,
+      sameIpLeads: leads.filter((l) => l.isDuplicateIp).length,
+      dbStatus: isConnected
+        ? 'Connected (MongoDB Atlas)'
+        : 'Local Backup Active (Set Atlas Password in .env)',
+      dbConnected: isConnected,
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// Admin Leads List (with search, filter, status)
 app.get('/api/admin/leads', async (req, res) => {
   try {
-    let leads = [];
-    if (isConnected && db) {
-      leads = await db.collection('leads').find().sort({ createdAt: -1 }).toArray();
-    } else {
-      leads = getLocalLeads();
-    }
-
+    let leads = annotateDuplicateIps(await getAllLeads());
     const { search, filter, status } = req.query;
 
     if (search) {
       const q = search.toLowerCase().trim();
-      leads = leads.filter(l => 
-        (l.name && l.name.toLowerCase().includes(q)) ||
-        (l.email && l.email.toLowerCase().includes(q)) ||
-        (l.phone && l.phone.toLowerCase().includes(q)) ||
-        (l._id && l._id.toLowerCase().includes(q)) ||
-        (l.notes && l.notes.toLowerCase().includes(q))
+      leads = leads.filter(
+        (l) =>
+          (l.name && l.name.toLowerCase().includes(q)) ||
+          (l.email && l.email.toLowerCase().includes(q)) ||
+          (l.phone && l.phone.toLowerCase().includes(q)) ||
+          (l.ip && l.ip.toLowerCase().includes(q)) ||
+          (l._id && l._id.toLowerCase().includes(q)) ||
+          (l.notes && l.notes.toLowerCase().includes(q))
       );
     }
 
     if (filter === 'brochure') {
-      leads = leads.filter(l => l.downloadBrochure || l.actionType === 'brochure');
+      leads = leads.filter((l) => l.downloadBrochure || l.actionType === 'brochure');
     } else if (filter === 'enquiry') {
-      leads = leads.filter(l => !l.downloadBrochure && l.actionType !== 'brochure');
+      leads = leads.filter((l) => !l.downloadBrochure && l.actionType !== 'brochure');
     } else if (filter === 'today') {
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
-      leads = leads.filter(l => new Date(l.createdAt) >= todayStart);
+      leads = leads.filter((l) => new Date(l.createdAt) >= todayStart);
     } else if (filter === 'same_ip') {
-      const ipCounts = {};
-      leads.forEach(l => {
-        const ip = (l.ip || '').trim();
-        if (ip) ipCounts[ip] = (ipCounts[ip] || 0) + 1;
-      });
-      leads = leads.filter(l => {
-        const ip = (l.ip || '').trim();
-        return ip && ipCounts[ip] > 1;
-      });
+      leads = leads.filter((l) => l.isDuplicateIp);
     }
 
     if (status && status !== 'all') {
-      leads = leads.filter(l => (l.status || 'New').toLowerCase() === status.toLowerCase());
+      leads = leads.filter((l) => (l.status || 'New').toLowerCase() === status.toLowerCase());
     }
 
     res.json({
       success: true,
       count: leads.length,
       source: isConnected ? 'mongodb_atlas' : 'local_backup',
-      leads
+      leads,
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// Admin Update Lead (Status & Notes)
 app.patch('/api/admin/leads/:id', async (req, res) => {
   try {
     const { id } = req.params;
@@ -403,32 +487,25 @@ app.patch('/api/admin/leads/:id', async (req, res) => {
     if (status !== undefined) updates.status = status;
     if (notes !== undefined) updates.notes = notes;
 
-    // Update locally
     const updatedLead = updateLocalLead(id, updates);
 
-    // Update in MongoDB if connected
     if (isConnected && db) {
-      await db.collection('leads').updateOne(
-        { _id: id },
-        { $set: updates }
-      );
+      await db.collection('leads').updateOne({ _id: id }, { $set: updates });
     }
 
     res.json({
       success: true,
       message: 'Lead updated successfully',
-      lead: updatedLead
+      lead: updatedLead,
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// Admin Delete Lead
 app.delete('/api/admin/leads/:id', async (req, res) => {
   try {
     const { id } = req.params;
-
     deleteLocalLead(id);
 
     if (isConnected && db) {
@@ -437,25 +514,22 @@ app.delete('/api/admin/leads/:id', async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Lead deleted successfully'
+      message: 'Lead deleted successfully',
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-// Admin Export Leads as CSV
 app.get('/api/admin/export', async (req, res) => {
   try {
-    let leads = [];
-    if (isConnected && db) {
-      leads = await db.collection('leads').find().sort({ createdAt: -1 }).toArray();
-    } else {
-      leads = getLocalLeads();
-    }
+    const leads = annotateDuplicateIps(await getAllLeads());
 
     const headers = [
+      'Lead #',
       'Lead ID',
+      'Same IP Red Mark',
+      'IP Address',
       'Date & Time',
       'Action Type',
       'Brochure Downloaded',
@@ -466,10 +540,6 @@ app.get('/api/admin/export', async (req, res) => {
       'WhatsApp Consent',
       'Status',
       'Notes',
-      'Campaign ID',
-      'Project Code',
-      'IP Address',
-      'Referrer'
     ];
 
     const escapeCsv = (str) => {
@@ -477,8 +547,11 @@ app.get('/api/admin/export', async (req, res) => {
       return `"${String(str).replace(/"/g, '""')}"`;
     };
 
-    const rows = leads.map(l => [
+    const rows = leads.map((l, idx) => [
+      escapeCsv(`#${idx + 1}`),
       escapeCsv(l._id),
+      escapeCsv(l.isDuplicateIp ? `RED MARK (${l.sameIpCount} from same IP)` : 'Normal'),
+      escapeCsv(l.ip || ''),
       escapeCsv(new Date(l.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })),
       escapeCsv(l.actionType || 'enquiry'),
       escapeCsv(l.downloadBrochure ? 'Yes' : 'No'),
@@ -489,13 +562,9 @@ app.get('/api/admin/export', async (req, res) => {
       escapeCsv(l.whatsappConsent ? 'Yes' : 'No'),
       escapeCsv(l.status || 'New'),
       escapeCsv(l.notes || ''),
-      escapeCsv(l.campaignId || ''),
-      escapeCsv(l.projId || ''),
-      escapeCsv(l.ip || ''),
-      escapeCsv(l.referrer || '')
     ]);
 
-    const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
     const filename = `godrej_blue_leads_${new Date().toISOString().slice(0, 10)}.csv`;
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -506,19 +575,24 @@ app.get('/api/admin/export', async (req, res) => {
   }
 });
 
-// Serve Static Frontend Files
-app.use(express.static(__dirname));
+app.use(
+  express.static(__dirname, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html') || filePath.endsWith('.js')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
+    },
+  })
+);
 
-// Fallback to index.html for root
-app.get('/', (req, res) => {
+app.get(['/', '/price', '/floor-plans', '/location', '/amenities', '/construction-updates', '/blogs'], (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Start Server
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n🚀 Godrej Blue Web Server is running live on: http://localhost:${PORT}`);
-  console.log(`🔐 Admin Panel: http://localhost:${PORT}/admin`);
+  console.log(`\n🚀 Godrej Blue Web Server running on: http://localhost:${PORT}`);
+  console.log(`🔐 Admin Panel (with Same-IP Red Mark): http://localhost:${PORT}/admin`);
   console.log(`📊 Leads API Endpoint: http://localhost:${PORT}/api/enquiry`);
-  console.log(`📋 View Leads Dashboard: http://localhost:${PORT}/api/leads`);
   console.log(`🔍 Status Check: http://localhost:${PORT}/api/status\n`);
 });
