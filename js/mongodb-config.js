@@ -1,19 +1,16 @@
 /**
  * MongoDB Connection & Lead Storage Configuration
  * ------------------------------------------------
- * Because browsers cannot open direct TCP connections to `mongodb+srv://` URIs,
- * configure your MongoDB Atlas Data API endpoint (or a serverless/API endpoint
- * that uses your `mongodb+srv://shawtushar81_db_user:<db_password>@cluster0.kec0k0p.mongodb.net/?compressors=zlib`
- * connection string) below to store Enquiry and Brochure Download leads.
+ * Routes all enquiry and brochure download submissions from the Hostinger
+ * static frontend to the Express/MongoDB backend hosted on Render.
  */
 window.MONGODB_CONFIG = {
-  // Enabled by default: posts leads to server.js (/api/enquiry), which stores them in MongoDB
   enabled: true,
 
-  // Backend endpoint connected to MongoDB Atlas (or set an external Atlas Data API / Render URL)
-  endpointUrl: "/api/enquiry",
+  // Render Express/MongoDB backend endpoint
+  endpointUrl: "https://godrej-blue.onrender.com/api/enquiry",
 
-  // Required if using MongoDB Atlas Data API (leave empty if using a custom endpoint)
+  // Optional API key (not required for the Render Express endpoint)
   apiKey: "",
 
   // MongoDB Atlas target details
@@ -21,12 +18,15 @@ window.MONGODB_CONFIG = {
   database: "godrej_blue",
   collection: "leads",
 
-  // Local browser storage fallback key (always keeps a copy if offline or unconfigured)
+  // Local browser storage fallback key (always keeps a copy if Render is waking up or offline)
   localBackupKey: "godrej_blue_leads",
+
+  // Cold-start timeout in ms (allows Render free tier time to wake up before falling back)
+  requestTimeoutMs: 12000,
 };
 
 /**
- * Saves an enquiry or brochure download lead to MongoDB (if configured)
+ * Saves an enquiry or brochure download lead to the Render MongoDB backend
  * and stores a local fallback copy in localStorage.
  *
  * @param {Object} leadRecord - Normalized lead payload from formSubmit.js
@@ -34,7 +34,7 @@ window.MONGODB_CONFIG = {
  */
 window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
   const cfg = window.MONGODB_CONFIG;
-  const leadId =
+  let leadId =
     leadRecord.leadId ||
     "LEAD_" + Date.now() + "_" + Math.floor(1000 + Math.random() * 9000);
 
@@ -45,7 +45,7 @@ window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
     createdAt: leadRecord.createdAt || new Date().toISOString(),
   };
 
-  // 1. Always save a local browser backup
+  // 1. Always save a local browser backup so leads are never lost on cold start/offline
   try {
     const existing = JSON.parse(
       localStorage.getItem(cfg.localBackupKey) || "[]"
@@ -56,41 +56,46 @@ window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
     console.warn("LocalStorage backup failed:", storageErr);
   }
 
-  // 2. Send to MongoDB endpoint when configured
+  // 2. Send to Render MongoDB backend via CORS POST
   let savedToMongo = false;
   if (cfg.enabled && cfg.endpointUrl) {
-    try {
-      const isAtlasDataApi =
-        cfg.endpointUrl.includes("mongodb-api.com") ||
-        cfg.endpointUrl.includes("/action/insertOne");
+    const controller = new AbortController();
+    const timeoutId = setTimeout(
+      () => controller.abort(),
+      cfg.requestTimeoutMs || 12000
+    );
 
+    try {
       const headers = { "Content-Type": "application/json" };
       if (cfg.apiKey) {
         headers["api-key"] = cfg.apiKey;
       }
 
-      const body = isAtlasDataApi
-        ? {
-            dataSource: cfg.dataSource,
-            database: cfg.database,
-            collection: cfg.collection,
-            document: documentToStore,
-          }
-        : documentToStore;
-
       const response = await fetch(cfg.endpointUrl, {
         method: "POST",
+        mode: "cors",
         headers,
-        body: JSON.stringify(body),
+        body: JSON.stringify(documentToStore),
+        signal: controller.signal,
       });
 
-      if (response.ok) {
+      clearTimeout(timeoutId);
+
+      if (response.status === 200 || response.status === 201 || response.ok) {
+        const result = await response.json().catch(() => ({}));
+        if (result && (result.leadId || result.Id)) {
+          leadId = result.leadId || result.Id;
+        }
         savedToMongo = true;
       } else {
-        console.warn("MongoDB endpoint returned status:", response.status);
+        console.warn("Backend endpoint returned status:", response.status);
       }
     } catch (networkErr) {
-      console.warn("MongoDB request error (local backup preserved):", networkErr);
+      clearTimeout(timeoutId);
+      console.warn(
+        "Backend request error/timeout (localStorage fallback preserved):",
+        networkErr
+      );
     }
   }
 

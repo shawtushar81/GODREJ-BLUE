@@ -14,7 +14,30 @@ const MONGODB_URI =
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'godrej@2026';
 
-app.use(cors());
+const ALLOWED_ORIGINS = [
+  'https://godrejblue.co',
+  'http://godrejblue.co',
+  'https://www.godrejblue.co',
+  'http://www.godrejblue.co',
+  'https://godrej-blue.onrender.com',
+  'http://localhost:8080',
+  'http://127.0.0.1:8080',
+];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'api-key'],
+  optionsSuccessStatus: 200,
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
