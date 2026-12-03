@@ -22,6 +22,10 @@ const ALLOWED_ORIGINS = [
   'https://godrej-blue.onrender.com',
   'http://localhost:8080',
   'http://127.0.0.1:8080',
+  'http://localhost:5500',
+  'http://127.0.0.1:5500',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
 ];
 
 const corsOptions = {
@@ -598,34 +602,16 @@ app.get('/api/admin/export', async (req, res) => {
   }
 });
 
-const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
-
-if (fs.existsSync(FRONTEND_DIR)) {
-  app.use(
-    express.static(FRONTEND_DIR, {
-      setHeaders: (res, filePath) => {
-        if (filePath.endsWith('.html') || filePath.endsWith('.js')) {
-          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-        }
-      },
-    })
-  );
-
-  app.get(['/', '/price', '/floor-plans', '/location', '/amenities', '/construction-updates', '/blogs'], (req, res) => {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-    res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
+// Pure Backend + Admin API root (frontend is hosted separately on Hostinger / static server)
+app.get('/', (req, res) => {
+  res.json({
+    status: 'online',
+    service: 'godrej-blue-backend',
+    admin: '/admin',
+    enquiryEndpoint: '/api/enquiry',
+    health: '/api/status',
   });
-} else {
-  app.get('/', (req, res) => {
-    res.json({
-      status: 'online',
-      service: 'godrej-blue-backend',
-      admin: '/admin',
-      enquiryEndpoint: '/api/enquiry',
-      health: '/api/status',
-    });
-  });
-}
+});
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 Godrej Blue Web Server running on: http://localhost:${PORT}`);
