@@ -1,36 +1,77 @@
 /**
- * MongoDB Connection & Lead Storage Configuration
- * ------------------------------------------------
- * Routes all enquiry and brochure download submissions from the Hostinger
- * static frontend to the Express/MongoDB backend hosted on Render.
+ * Centralized Environment-Aware API & MongoDB Configuration
+ * ---------------------------------------------------------
+ * - On localhost or *.onrender.com: uses same-origin Node/Express APIs (/api/...).
+ * - On Hostinger (https://godrejblue.co):
+ *     * backendMode: "render" -> routes to https://godrej-blue.onrender.com/api/...
+ *     * backendMode: "php"    -> routes to native Hostinger PHP (api/submit.php & api/leads.php)
  */
+window.API_CONFIG = {
+  // Set to "render" (external Node + MongoDB backend) or "php" (Hostinger native PHP fallback)
+  backendMode: "render",
+
+  // External Node/Express backend base URL
+  renderBaseUrl: "https://godrej-blue.onrender.com",
+
+  // Native Hostinger PHP fallback endpoints
+  phpSubmitUrl: "api/submit.php",
+  phpLeadsUrl: "api/leads.php",
+};
+
 window.MONGODB_CONFIG = {
   enabled: true,
-
-  // Render Express/MongoDB backend endpoint
   endpointUrl: "https://godrej-blue.onrender.com/api/enquiry",
-
-  // Optional API key (not required for the Render Express endpoint)
   apiKey: "",
-
-  // MongoDB Atlas target details
   dataSource: "Cluster0",
   database: "godrej_blue",
   collection: "leads",
-
-  // Local browser storage fallback key (always keeps a copy if Render is waking up or offline)
   localBackupKey: "godrej_blue_leads",
-
-  // Cold-start timeout in ms (allows Render free tier time to wake up before falling back)
   requestTimeoutMs: 12000,
 };
 
 /**
- * Saves an enquiry or brochure download lead to the Render MongoDB backend
- * and stores a local fallback copy in localStorage.
- *
- * @param {Object} leadRecord - Normalized lead payload from formSubmit.js
- * @returns {Promise<{leadId: string, savedToMongo: boolean}>}
+ * Resolves the active API URL for both frontend forms and admin.html.
+ * @param {"enquiry"|"login"|"stats"|"leads"|"lead"|"export"} route
+ * @param {string} [id]
+ */
+window.getApiEndpoint = function getApiEndpoint(route, id) {
+  const cfg = window.API_CONFIG;
+  const host = window.location.hostname;
+  const isLocalOrRender =
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host.endsWith(".onrender.com");
+
+  if (!isLocalOrRender && cfg.backendMode === "php") {
+    if (route === "enquiry") return cfg.phpSubmitUrl;
+    if (route === "login") return `${cfg.phpLeadsUrl}?action=login`;
+    if (route === "stats") return `${cfg.phpLeadsUrl}?action=stats`;
+    if (route === "export") return `${cfg.phpLeadsUrl}?action=export`;
+    if (route === "lead" && id) return `${cfg.phpLeadsUrl}?id=${encodeURIComponent(id)}`;
+    return `${cfg.phpLeadsUrl}?action=leads`;
+  }
+
+  const base = isLocalOrRender ? "" : cfg.renderBaseUrl.replace(/\/+$/, "");
+  switch (route) {
+    case "enquiry":
+      return isLocalOrRender ? "/api/enquiry" : window.MONGODB_CONFIG.endpointUrl || `${base}/api/enquiry`;
+    case "login":
+      return `${base}/api/admin/login`;
+    case "stats":
+      return `${base}/api/admin/stats`;
+    case "export":
+      return `${base}/api/admin/export`;
+    case "lead":
+      return `${base}/api/admin/leads/${encodeURIComponent(id || "")}`;
+    case "leads":
+    default:
+      return `${base}/api/admin/leads`;
+  }
+};
+
+/**
+ * Saves an enquiry or brochure download lead to the configured backend
+ * (Render MongoDB or PHP fallback) and stores a localStorage backup.
  */
 window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
   const cfg = window.MONGODB_CONFIG;
@@ -45,7 +86,7 @@ window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
     createdAt: leadRecord.createdAt || new Date().toISOString(),
   };
 
-  // 1. Always save a local browser backup so leads are never lost on cold start/offline
+  // 1. Always save local browser backup
   try {
     const existing = JSON.parse(
       localStorage.getItem(cfg.localBackupKey) || "[]"
@@ -56,9 +97,11 @@ window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
     console.warn("LocalStorage backup failed:", storageErr);
   }
 
-  // 2. Send to Render MongoDB backend via CORS POST
+  // 2. Send to active backend endpoint via CORS POST
   let savedToMongo = false;
-  if (cfg.enabled && cfg.endpointUrl) {
+  const targetUrl = window.getApiEndpoint("enquiry");
+
+  if (cfg.enabled && targetUrl) {
     const controller = new AbortController();
     const timeoutId = setTimeout(
       () => controller.abort(),
@@ -67,11 +110,9 @@ window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
 
     try {
       const headers = { "Content-Type": "application/json" };
-      if (cfg.apiKey) {
-        headers["api-key"] = cfg.apiKey;
-      }
+      if (cfg.apiKey) headers["api-key"] = cfg.apiKey;
 
-      const response = await fetch(cfg.endpointUrl, {
+      const response = await fetch(targetUrl, {
         method: "POST",
         mode: "cors",
         headers,
@@ -87,13 +128,11 @@ window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
           leadId = result.leadId || result.Id;
         }
         savedToMongo = true;
-      } else {
-        console.warn("Backend endpoint returned status:", response.status);
       }
     } catch (networkErr) {
       clearTimeout(timeoutId);
       console.warn(
-        "Backend request error/timeout (localStorage fallback preserved):",
+        "Primary backend error/timeout (localStorage fallback preserved):",
         networkErr
       );
     }

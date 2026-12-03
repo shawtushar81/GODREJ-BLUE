@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="js/mongodb-config.js?var=1.05"></script>
   <style>
     :root {
       --primary: #0a2540;
@@ -224,7 +225,7 @@
             <span id="dbStatusLabel">Checking Database...</span>
           </div>
           <button class="btn btn-outline" id="refreshBtn" onclick="fetchLeadsData()">Refresh</button>
-          <a href="/api/admin/export" class="btn btn-accent">Export CSV</a>
+          <a href="#" id="exportCsvBtn" class="btn btn-accent">Export CSV</a>
           <a href="index.html" target="_blank" class="btn btn-outline">Site</a>
           <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
         </div>
@@ -391,8 +392,9 @@
       err.style.display = 'none';
 
       try {
-        const res = await fetch('/api/admin/login', {
+        const res = await fetch(window.getApiEndpoint('login'), {
           method: 'POST',
+          mode: 'cors',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
         });
@@ -420,7 +422,7 @@
 
     async function fetchStats() {
       try {
-        const res = await fetch('/api/admin/stats');
+        const res = await fetch(window.getApiEndpoint('stats'), { mode: 'cors' });
         const data = await res.json();
         if (data.success) {
           document.getElementById('metricTotal').textContent = data.total || 0;
@@ -452,12 +454,12 @@
       const btn = document.getElementById('refreshBtn');
       if (btn) btn.disabled = true;
       try {
-        const url = new URL('/api/admin/leads', window.location.origin);
+        const url = new URL(window.getApiEndpoint('leads'), window.location.origin);
         if (currentFilter !== 'all') url.searchParams.set('filter', currentFilter);
         if (currentStatus !== 'all') url.searchParams.set('status', currentStatus);
         if (searchQuery) url.searchParams.set('search', searchQuery);
 
-        const res = await fetch(url.toString());
+        const res = await fetch(url.toString(), { mode: 'cors' });
         const data = await res.json();
         if (data.success) {
           leadsData = data.leads || [];
@@ -551,8 +553,9 @@
 
     async function updateLeadStatus(id, newStatus, el) {
       el.className = `status-dropdown ${getStatusClass(newStatus)}`;
-      const res = await fetch(`/api/admin/leads/${id}`, {
+      const res = await fetch(window.getApiEndpoint('lead', id), {
         method: 'PATCH',
+        mode: 'cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
       });
@@ -560,8 +563,9 @@
     }
 
     async function updateLeadNotes(id, notes) {
-      await fetch(`/api/admin/leads/${id}`, {
+      await fetch(window.getApiEndpoint('lead', id), {
         method: 'PATCH',
+        mode: 'cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes })
       });
@@ -570,7 +574,7 @@
 
     async function deleteLead(id) {
       if (!confirm('Delete this lead?')) return;
-      const res = await fetch(`/api/admin/leads/${id}`, { method: 'DELETE' });
+      const res = await fetch(window.getApiEndpoint('lead', id), { method: 'DELETE', mode: 'cors' });
       if (res.ok) {
         showToast('Lead deleted', 'success');
         fetchStats();
@@ -631,7 +635,13 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    window.addEventListener('DOMContentLoaded', checkAuth);
+    window.addEventListener('DOMContentLoaded', () => {
+      const exportBtn = document.getElementById('exportCsvBtn');
+      if (exportBtn && typeof window.getApiEndpoint === 'function') {
+        exportBtn.href = window.getApiEndpoint('export');
+      }
+      checkAuth();
+    });
   </script>
 </body>
 </html>

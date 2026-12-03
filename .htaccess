@@ -1,0 +1,16 @@
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1. Protect sensitive files & Node backend files from public web access
+    RewriteRule ^(\.env|\.env\.example|\.git|leads\.json|server\.js|package\.json|package-lock\.json|product_requirement_document\.md) - [F,L]
+    RewriteRule ^(node_modules|godrej_blue_seo_blogs)(/|$) - [F,L]
+
+    # 2. Map /admin to admin.html
+    RewriteRule ^admin/?$ admin.html [L]
+
+    # 3. Clean SEO routes -> index.html
+    RewriteRule ^(price|floor-plans|location|amenities|construction-updates|blogs)/?$ index.html [L]
+</IfModule>
