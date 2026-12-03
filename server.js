@@ -602,15 +602,19 @@ app.get('/api/admin/export', async (req, res) => {
   }
 });
 
-// Pure Backend + Admin API root (frontend is hosted separately on Hostinger / static server)
-app.get('/', (req, res) => {
-  res.json({
-    status: 'online',
-    service: 'godrej-blue-backend',
-    admin: '/admin',
-    enquiryEndpoint: '/api/enquiry',
-    health: '/api/status',
-  });
+app.use(
+  express.static(__dirname, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html') || filePath.endsWith('.js')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
+    },
+  })
+);
+
+app.get(['/', '/price', '/floor-plans', '/location', '/amenities', '/construction-updates', '/blogs'], (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.listen(PORT, '0.0.0.0', () => {
