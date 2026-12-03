@@ -347,11 +347,11 @@
         </div>
         <div class="form-group">
           <label for="adminPass">Password</label>
-          <input type="password" id="adminPass" value="godrej@2026" required>
+          <input type="password" id="adminPass" required>
         </div>
         <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Sign In</button>
       </form>
-      <div class="login-hint">Default: <code>admin</code> / <code>godrej@2026</code></div>
+      <div class="login-hint">Admin credentials must be configured on the server.</div>
     </div>
   </div>
 
@@ -372,8 +372,27 @@
       setTimeout(() => toast.remove(), 3000);
     }
 
+    function getAuthToken() {
+      return sessionStorage.getItem('godrej_admin_token') || localStorage.getItem('godrej_admin_token') || '';
+    }
+
+    function setAuthToken(token) {
+      sessionStorage.setItem('godrej_admin_token', token);
+      localStorage.setItem('godrej_admin_token', token);
+    }
+
+    function clearAuthToken() {
+      sessionStorage.removeItem('godrej_admin_token');
+      localStorage.removeItem('godrej_admin_token');
+    }
+
+    function getAuthHeaders(extra = {}) {
+      const token = getAuthToken();
+      return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
+    }
+
     function checkAuth() {
-      const token = localStorage.getItem('godrej_admin_token');
+      const token = getAuthToken();
       const overlay = document.getElementById('loginOverlay');
       if (!token) {
         overlay.classList.remove('hidden');
@@ -394,13 +413,12 @@
       try {
         const res = await fetch(window.getApiEndpoint('login'), {
           method: 'POST',
-          mode: 'cors',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          localStorage.setItem('godrej_admin_token', data.token);
+          setAuthToken(data.token);
           document.getElementById('loginOverlay').classList.add('hidden');
           showToast('Signed in!', 'success');
           fetchStats();
@@ -416,13 +434,16 @@
     }
 
     function logout() {
-      localStorage.removeItem('godrej_admin_token');
+      clearAuthToken();
       document.getElementById('loginOverlay').classList.remove('hidden');
     }
 
     async function fetchStats() {
       try {
-        const res = await fetch(window.getApiEndpoint('stats'), { mode: 'cors' });
+        const res = await fetch(window.getApiEndpoint('stats'), {
+          headers: getAuthHeaders()
+        });
+        if (res.status === 401) { logout(); return; }
         const data = await res.json();
         if (data.success) {
           document.getElementById('metricTotal').textContent = data.total || 0;
@@ -437,11 +458,11 @@
           const notice = document.getElementById('mongoAlertCard');
           if (data.dbConnected) {
             dot.className = 'status-dot online';
-            label.textContent = 'MongoDB Atlas Connected';
+            label.textContent = data.dbStatus || 'Connected';
             notice.classList.add('hidden');
           } else {
             dot.className = 'status-dot waiting';
-            label.textContent = 'Local Backup Active';
+            label.textContent = data.dbStatus || 'Local Backup Active';
             notice.classList.remove('hidden');
           }
         }
@@ -454,12 +475,15 @@
       const btn = document.getElementById('refreshBtn');
       if (btn) btn.disabled = true;
       try {
-        const url = new URL(window.getApiEndpoint('leads'), window.location.origin);
+        const url = new URL(window.getApiEndpoint('leads'), window.location.href);
         if (currentFilter !== 'all') url.searchParams.set('filter', currentFilter);
         if (currentStatus !== 'all') url.searchParams.set('status', currentStatus);
         if (searchQuery) url.searchParams.set('search', searchQuery);
 
-        const res = await fetch(url.toString(), { mode: 'cors' });
+        const res = await fetch(url.toString(), {
+          headers: getAuthHeaders()
+        });
+        if (res.status === 401) { logout(); return; }
         const data = await res.json();
         if (data.success) {
           leadsData = data.leads || [];
@@ -510,6 +534,9 @@
             <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">
               ${formattedDate} &bull; ${formattedTime} &bull; IP: <strong style="${isDup ? 'color:#dc2626;' : ''}">${escapeHtml(lead.ip || 'N/A')}</strong>
             </div>
+            <div style="font-size: 0.72rem; color: var(--text-light); margin-top: 2px;">
+              Campaign: ${escapeHtml(lead.addCode || lead.campaignId || '95458')} &bull; Project: ${escapeHtml(lead.projCode || lead.projId || 'a1lId000000TNMwIAO')}
+            </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">
               <span class="lead-id-tag ${isDup ? 'duplicate-ip-id' : ''}">${escapeHtml(lead._id)}</span>
               ${isDup ? `<span class="duplicate-ip-badge"><span class="pulse-dot"></span> Same IP (${lead.sameIpCount})</span>` : ''}
@@ -555,31 +582,67 @@
       el.className = `status-dropdown ${getStatusClass(newStatus)}`;
       const res = await fetch(window.getApiEndpoint('lead', id), {
         method: 'PATCH',
-        mode: 'cors',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ status: newStatus })
       });
+      if (res.status === 401) { logout(); return; }
       if (res.ok) showToast(`Status updated to ${newStatus}`, 'success');
     }
 
     async function updateLeadNotes(id, notes) {
-      await fetch(window.getApiEndpoint('lead', id), {
+      const res = await fetch(window.getApiEndpoint('lead', id), {
         method: 'PATCH',
-        mode: 'cors',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ notes })
       });
+      if (res.status === 401) { logout(); return; }
       showToast('Notes saved', 'info');
     }
 
     async function deleteLead(id) {
       if (!confirm('Delete this lead?')) return;
-      const res = await fetch(window.getApiEndpoint('lead', id), { method: 'DELETE', mode: 'cors' });
+      const res = await fetch(window.getApiEndpoint('lead', id), {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      if (res.status === 401) { logout(); return; }
       if (res.ok) {
         showToast('Lead deleted', 'success');
         fetchStats();
         fetchLeadsData();
       }
+    }
+
+    function exportLeadsCsv() {
+      const headers = ['Lead #', 'Lead ID', 'Same IP Red Mark', 'IP Address', 'Date & Time', 'Action Type', 'Brochure Downloaded', 'Name', 'Email', 'Phone', 'Country', 'Campaign ID', 'Project Code', 'Status', 'Notes'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = leadsData.map((l, idx) => [
+        esc(`#${idx + 1}`),
+        esc(l._id || l.leadId || ''),
+        esc(l.isDuplicateIp ? `RED MARK (${l.sameIpCount || 2} from same IP)` : 'Normal'),
+        esc(l.ip || ''),
+        esc(l.submitted_at || l.createdAt || ''),
+        esc(l.actionType || 'enquiry'),
+        esc(l.downloadBrochure ? 'Yes' : 'No'),
+        esc(l.name || ''),
+        esc(l.email || ''),
+        esc(l.phone || ''),
+        esc(l.country || 'India'),
+        esc(l.addCode || l.campaignId || ''),
+        esc(l.projCode || l.projId || ''),
+        esc(l.status || 'New'),
+        esc(l.notes || '')
+      ].join(','));
+      const csv = [headers.map(esc).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `godrej_blue_leads_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     }
 
     function openLeadModal(id) {
@@ -637,8 +700,11 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const exportBtn = document.getElementById('exportCsvBtn');
-      if (exportBtn && typeof window.getApiEndpoint === 'function') {
-        exportBtn.href = window.getApiEndpoint('export');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          exportLeadsCsv();
+        });
       }
       checkAuth();
     });

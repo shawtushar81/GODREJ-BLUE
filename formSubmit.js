@@ -646,7 +646,7 @@ const originalUrl =
       },
     };
 
-    // Store lead in MongoDB (via js/mongodb-config.js) + localStorage fallback, then redirect to thankyou.html
+    // Store lead via /api/submit.php (with localStorage fallback) and redirect to thankyou.html
     try {
       const isBrochure = download.toLowerCase() === "brochure";
       const leadRecord = {
@@ -658,11 +658,17 @@ const originalUrl =
         rawMobile: phone,
         countryCode: countryCode,
         country: country,
+        property: {
+          projCode: prjcode,
+          addCode: addCode,
+          url: websiteName,
+        },
+        projCode: prjcode,
+        addCode: addCode,
+        download_file_type: download,
         actionType: isBrochure ? "brochure" : "enquiry",
         downloadBrochure: isBrochure,
         whatsappConsent: optIn === "Yes",
-        projCode: prjcode,
-        addCode: addCode,
         landingPageURL: originalUrl,
         websiteName: websiteName,
         userIPAddress: ipAddress,
@@ -676,18 +682,24 @@ const originalUrl =
           leadId = result.leadId;
         }
       } else {
-        const savedLeads = JSON.parse(localStorage.getItem("godrej_blue_leads") || "[]");
-        savedLeads.unshift({ _id: leadId, leadId, ...leadRecord });
-        localStorage.setItem("godrej_blue_leads", JSON.stringify(savedLeads));
+        const res = await fetch("api/submit.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(leadRecord),
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data.leadId || data.Id) leadId = data.leadId || data.Id;
+        }
       }
 
       const baseUrl =
         window.location.origin +
         window.location.pathname.replace(/[^/]*$/, "");
 
-      let redirect = baseUrl + "thankyou.html?sub_id=" + leadId;
+      let redirect = baseUrl + "thankyou.html?sub_id=" + encodeURIComponent(leadId);
       if (download) {
-        redirect += "&brochure=" + download;
+        redirect += "&brochure=" + encodeURIComponent(download);
       }
       if (selectedAction.type === "direction") {
         redirect += "&direction=1";

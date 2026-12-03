@@ -31,7 +31,7 @@ A faithful, fully responsive replica of the [Godrej Blue Kolkata Landing Page](h
 ## 🔑 Accessing the Admin Panel
 
 - **URL**: [http://localhost:8080/admin](http://localhost:8080/admin)
-- Set `ADMIN_USER` and `ADMIN_PASS` in `.env` before logging in. The admin panel is unavailable until both are configured.
+- Set `ADMIN_USER` and `ADMIN_PASS` in `.env` before logging in. For Hostinger PHP authentication, also set a unique `ADMIN_SECRET`.
 
 ---
 
@@ -43,13 +43,14 @@ A faithful, fully responsive replica of the [Godrej Blue Kolkata Landing Page](h
    ```
 
 2. **Configure environment variables**:
-   Copy `.env.example` to `.env`, then set your MongoDB connection string and unique admin credentials:
+   Copy `.env.example` to `.env`, then set your MongoDB connection string and unique admin credentials. Generate a long random value for `ADMIN_SECRET`:
    ```env
    MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-host>/<database>
    DB_NAME=godrej_blue
    PORT=8080
    ADMIN_USER=admin
    ADMIN_PASS=replace-with-a-strong-unique-password
+   ADMIN_SECRET=replace-with-a-long-random-secret
    ```
 
 3. **Start the Web Server**:

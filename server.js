@@ -12,7 +12,7 @@ const MONGODB_URI =
   process.env.MONGODB_URI ||
   'mongodb+srv://shawtushar81_db_user:<db_password>@cluster0.kec0k0p.mongodb.net/?compressors=zlib';
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
-const ADMIN_PASS = process.env.ADMIN_PASS || 'godrej@2026';
+const ADMIN_PASS = process.env.ADMIN_PASS || '';
 
 const ALLOWED_ORIGINS = [
   'https://godrejblue.co',
@@ -44,6 +44,28 @@ app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Local dev rewrite so PHP API paths (/api/submit.php, /api/login.php, /api/leads.php) also work on Node
+app.use((req, res, next) => {
+  if (req.path === '/api/submit.php') {
+    req.url = '/api/enquiry';
+  } else if (req.path === '/api/login.php') {
+    req.url = '/api/admin/login';
+  } else if (req.path === '/api/leads.php') {
+    const action = req.query.action || 'leads';
+    if (action === 'stats') {
+      req.url = '/api/admin/stats';
+    } else if (action === 'export') {
+      req.url = '/api/admin/export';
+    } else if (req.query.id) {
+      req.url = `/api/admin/leads/${encodeURIComponent(req.query.id)}`;
+    } else {
+      const qs = req.url.includes('?') ? '?' + req.url.split('?')[1] : '';
+      req.url = '/api/admin/leads' + qs;
+    }
+  }
+  next();
+});
 
 const LEADS_BACKUP_FILE = path.join(__dirname, 'leads.json');
 
@@ -421,8 +443,9 @@ app.get('/admin', (req, res) => {
 app.post('/api/admin/login', (req, res) => {
   const { username, password } = req.body || {};
   if (
+    ADMIN_PASS &&
     username === (process.env.ADMIN_USER || ADMIN_USER) &&
-    password === (process.env.ADMIN_PASS || ADMIN_PASS)
+    password === ADMIN_PASS
   ) {
     const token = 'tok_' + Buffer.from(`${username}:${Date.now()}`).toString('base64');
     return res.json({

@@ -1,29 +1,19 @@
 <?php
-/**
- * Hostinger Shared Hosting PHP Fallback — Admin Leads API
- * Supports login, stats, list/filter, status/notes PATCH, DELETE, and CSV export.
- */
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
+require_once __DIR__ . '/_auth.php';
+gb_send_cors('GET, PATCH, DELETE, OPTIONS');
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit;
+$leadsFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'leads.json';
+if (!file_exists($leadsFile)) {
+    file_put_contents($leadsFile, "[]\n", LOCK_EX);
 }
 
-$ADMIN_USER = getenv('ADMIN_USER') ?: 'admin';
-$ADMIN_PASS = getenv('ADMIN_PASS') ?: 'godrej@2026';
-$leadsFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'leads.json';
-
 function readLeads($file) {
-    if (!file_exists($file)) return [];
     $data = json_decode((string)file_get_contents($file), true);
     return is_array($data) ? $data : [];
 }
 
 function writeLeads($file, $leads) {
-    file_put_contents($file, json_encode(array_values($leads), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    file_put_contents($file, json_encode(array_values($leads), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n", LOCK_EX);
 }
 
 function annotateDuplicateIps($leads) {
@@ -45,27 +35,12 @@ function annotateDuplicateIps($leads) {
     }, $leads);
 }
 
+// Require valid Bearer token or authenticated PHP session for all lead operations
+gb_require_auth();
+
 $action = $_GET['action'] ?? 'leads';
-$method = $_SERVER['REQUEST_METHOD'];
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-// 1. Login
-if ($action === 'login' && $method === 'POST') {
-    header('Content-Type: application/json; charset=utf-8');
-    $body = json_decode((string)file_get_contents('php://input'), true) ?: [];
-    if (($body['username'] ?? '') === $ADMIN_USER && ($body['password'] ?? '') === $ADMIN_PASS) {
-        echo json_encode([
-            'success' => true,
-            'token' => 'tok_' . base64_encode($ADMIN_USER . ':' . time()),
-            'user' => ['username' => $ADMIN_USER, 'role' => 'Administrator'],
-        ]);
-    } else {
-        http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'Invalid username or password']);
-    }
-    exit;
-}
-
-// 2. Stats
 if ($action === 'stats' && $method === 'GET') {
     header('Content-Type: application/json; charset=utf-8');
     $leads = annotateDuplicateIps(readLeads($leadsFile));
@@ -75,35 +50,35 @@ if ($action === 'stats' && $method === 'GET') {
         'total' => count($leads),
         'brochures' => count(array_filter($leads, fn($l) => !empty($l['downloadBrochure']) || ($l['actionType'] ?? '') === 'brochure')),
         'enquiries' => count(array_filter($leads, fn($l) => empty($l['downloadBrochure']) && ($l['actionType'] ?? '') !== 'brochure')),
-        'today' => count(array_filter($leads, fn($l) => strtotime($l['createdAt'] ?? 'now') >= $todayStart)),
+        'today' => count(array_filter($leads, fn($l) => strtotime($l['createdAt'] ?? $l['submitted_at'] ?? 'now') >= $todayStart)),
         'sameIpLeads' => count(array_filter($leads, fn($l) => !empty($l['isDuplicateIp']))),
-        'dbConnected' => false,
-        'dbStatus' => 'Hostinger PHP Fallback (leads.json)',
+        'dbConnected' => true,
+        'dbStatus' => 'Hostinger PHP Storage (leads.json)',
     ]);
     exit;
 }
 
-// 3. CSV Export
 if ($action === 'export' && $method === 'GET') {
     $leads = annotateDuplicateIps(readLeads($leadsFile));
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="godrej_blue_leads_' . date('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['Lead #', 'Lead ID', 'Same IP Red Mark', 'IP Address', 'Date & Time', 'Action Type', 'Brochure Downloaded', 'Name', 'Email', 'Phone', 'Country', 'WhatsApp Consent', 'Status', 'Notes']);
+    fputcsv($out, ['Lead #', 'Lead ID', 'Same IP Red Mark', 'IP Address', 'Date & Time', 'Action Type', 'Brochure Downloaded', 'Name', 'Email', 'Phone', 'Country', 'Campaign ID', 'Project Code', 'Status', 'Notes']);
     foreach ($leads as $idx => $l) {
         fputcsv($out, [
             '#' . ($idx + 1),
             $l['_id'] ?? '',
             !empty($l['isDuplicateIp']) ? 'RED MARK (' . ($l['sameIpCount'] ?? 2) . ' from same IP)' : 'Normal',
             $l['ip'] ?? '',
-            $l['createdAt'] ?? '',
+            $l['submitted_at'] ?? $l['createdAt'] ?? '',
             $l['actionType'] ?? 'enquiry',
             !empty($l['downloadBrochure']) ? 'Yes' : 'No',
             $l['name'] ?? '',
             $l['email'] ?? '',
             $l['phone'] ?? '',
             $l['country'] ?? 'India',
-            !empty($l['whatsappConsent']) ? 'Yes' : 'No',
+            $l['addCode'] ?? $l['campaignId'] ?? '',
+            $l['projCode'] ?? $l['projId'] ?? '',
             $l['status'] ?? 'New',
             $l['notes'] ?? '',
         ]);
@@ -112,7 +87,6 @@ if ($action === 'export' && $method === 'GET') {
     exit;
 }
 
-// 4. PATCH Lead
 if ($method === 'PATCH') {
     header('Content-Type: application/json; charset=utf-8');
     $id = $_GET['id'] ?? '';
@@ -133,7 +107,6 @@ if ($method === 'PATCH') {
     exit;
 }
 
-// 5. DELETE Lead
 if ($method === 'DELETE') {
     header('Content-Type: application/json; charset=utf-8');
     $id = $_GET['id'] ?? '';
@@ -143,7 +116,6 @@ if ($method === 'DELETE') {
     exit;
 }
 
-// 6. GET Leads List
 header('Content-Type: application/json; charset=utf-8');
 $leads = annotateDuplicateIps(readLeads($leadsFile));
 $search = strtolower(trim($_GET['search'] ?? ''));
@@ -166,7 +138,7 @@ if ($filter === 'brochure') {
     $leads = array_values(array_filter($leads, fn($l) => empty($l['downloadBrochure']) && ($l['actionType'] ?? '') !== 'brochure'));
 } elseif ($filter === 'today') {
     $todayStart = strtotime('today midnight');
-    $leads = array_values(array_filter($leads, fn($l) => strtotime($l['createdAt'] ?? 'now') >= $todayStart));
+    $leads = array_values(array_filter($leads, fn($l) => strtotime($l['createdAt'] ?? $l['submitted_at'] ?? 'now') >= $todayStart));
 } elseif ($filter === 'same_ip') {
     $leads = array_values(array_filter($leads, fn($l) => !empty($l['isDuplicateIp'])));
 }
@@ -174,4 +146,4 @@ if ($status !== 'all') {
     $leads = array_values(array_filter($leads, fn($l) => strtolower((string)($l['status'] ?? 'New')) === strtolower($status)));
 }
 
-echo json_encode(['success' => true, 'count' => count($leads), 'source' => 'php_fallback', 'leads' => $leads]);
+echo json_encode(['success' => true, 'count' => count($leads), 'source' => 'php_storage', 'leads' => $leads]);
