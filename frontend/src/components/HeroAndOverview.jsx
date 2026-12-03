@@ -6,9 +6,9 @@ export default function HeroAndOverview({ onOpenModal }) {
       {/* Hero Section */}
       <section className="position-relative overflow-hidden" style={{ backgroundColor: '#001538' }}>
         <picture>
-          <source media="(max-width: 767px)" srcSet="/landing_page/assets/img/banner/mob-b.jpg" />
+          <source media="(max-width: 767px)" srcSet="/landing_page/assets/images/blue_mob_30.webp" />
           <img
-            src="/landing_page/assets/img/banner/desk-b.jpg"
+            src="/landing_page/assets/images/blue_desk_30.webp"
             alt="Godrej Blue New Alipore — BL Saha Road"
             className="w-100 d-block"
             style={{ maxHeight: '760px', objectFit: 'cover' }}

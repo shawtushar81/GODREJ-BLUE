@@ -266,7 +266,7 @@ app.post('/api/enquiry', async (req, res) => {
     if (!name) {
       return res.status(400).json({ success: false, message: 'Name is required' });
     }
-    if (!email || !email.includes('@')) {
+    if (email && !email.includes('@')) {
       return res.status(400).json({ success: false, message: 'Valid email is required' });
     }
     if (!rawMobile || rawMobile.length < 6) {

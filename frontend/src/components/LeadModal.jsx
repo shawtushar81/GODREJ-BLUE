@@ -13,7 +13,6 @@ const COUNTRY_OPTIONS = [
 export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigate }) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
   const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
   const [whatsappConsent, setWhatsappConsent] = useState(true);
@@ -37,15 +36,10 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
 
     const cleanFirst = firstName.trim();
     const cleanLast = lastName.trim();
-    const cleanEmail = email.trim();
     const cleanPhone = phone.replace(/\D/g, '');
 
     if (!cleanFirst) {
       setError('Please enter your first name.');
-      return;
-    }
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setError('Please enter a valid email address.');
       return;
     }
     if (!cleanPhone || cleanPhone.length < 7 || cleanPhone.length > 15) {
@@ -65,7 +59,6 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
       name: fullName,
       firstName: cleanFirst,
       lastName: cleanLast,
-      email: cleanEmail,
       phone: fullPhone,
       rawMobile: cleanPhone,
       countryCode,
@@ -179,18 +172,6 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                       onChange={(e) => setLastName(e.target.value)}
                     />
                   </div>
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label small fw-semibold text-dark">Email Address *</label>
-                  <input
-                    type="email"
-                    className="form-control"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
                 </div>
 
                 <div className="mb-3">
