@@ -1,5 +1,10 @@
 node_modules/
+backend/node_modules/
 .env
 .env.*
+backend/.env
+backend/.env.*
 !.env.example
+!backend/.env.example
 leads.json
+backend/leads.json

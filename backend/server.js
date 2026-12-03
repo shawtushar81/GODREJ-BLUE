@@ -598,20 +598,34 @@ app.get('/api/admin/export', async (req, res) => {
   }
 });
 
-app.use(
-  express.static(__dirname, {
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html') || filePath.endsWith('.js')) {
-        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-      }
-    },
-  })
-);
+const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
 
-app.get(['/', '/price', '/floor-plans', '/location', '/amenities', '/construction-updates', '/blogs'], (req, res) => {
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+if (fs.existsSync(FRONTEND_DIR)) {
+  app.use(
+    express.static(FRONTEND_DIR, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.html') || filePath.endsWith('.js')) {
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        }
+      },
+    })
+  );
+
+  app.get(['/', '/price', '/floor-plans', '/location', '/amenities', '/construction-updates', '/blogs'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({
+      status: 'online',
+      service: 'godrej-blue-backend',
+      admin: '/admin',
+      enquiryEndpoint: '/api/enquiry',
+      health: '/api/status',
+    });
+  });
+}
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 Godrej Blue Web Server running on: http://localhost:${PORT}`);

@@ -57,8 +57,16 @@ window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
   }
 
   // 2. Send to Render MongoDB backend via CORS POST
+  // (Automatically uses local backend when running on localhost, or Render on production)
   let savedToMongo = false;
-  if (cfg.enabled && cfg.endpointUrl) {
+  const isLocalHost =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  const targetEndpoint = isLocalHost
+    ? (window.location.port === "8080" ? "/api/enquiry" : "http://localhost:8080/api/enquiry")
+    : cfg.endpointUrl;
+
+  if (cfg.enabled && targetEndpoint) {
     const controller = new AbortController();
     const timeoutId = setTimeout(
       () => controller.abort(),
@@ -71,7 +79,7 @@ window.saveLeadToMongoDB = async function saveLeadToMongoDB(leadRecord) {
         headers["api-key"] = cfg.apiKey;
       }
 
-      const response = await fetch(cfg.endpointUrl, {
+      const response = await fetch(targetEndpoint, {
         method: "POST",
         mode: "cors",
         headers,
