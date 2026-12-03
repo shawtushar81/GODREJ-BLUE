@@ -1,0 +1,253 @@
+import React, { useState } from 'react';
+
+const NAV_LINKS = [
+  { label: 'Overview', href: '#overview' },
+  { label: 'Amenities', href: '#amenities' },
+  { label: 'Floor Plans', href: '#floor-plans' },
+  { label: 'Cost Estimator', href: '#cost-estimator' },
+  { label: 'Master Plan', href: '#masterplan-svg' },
+  { label: 'Gallery', href: '#gallery' },
+  { label: 'Location', href: '#location' },
+  { label: 'RERA & Vault', href: '#rera-vault' },
+  { label: 'Blogs', href: '#blogs' },
+  { label: 'FAQ', href: '#faq' },
+];
+
+export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const handleAnchor = (e, href) => {
+    setDrawerOpen(false);
+    const id = href.replace('#', '');
+    const el = document.getElementById(id);
+    if (el) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <>
+      <header
+        className="sticky-top shadow-sm"
+        style={{
+          backgroundColor: 'rgba(0, 26, 65, 0.96)',
+          backdropFilter: 'blur(8px)',
+          zIndex: 1030,
+          borderBottom: '1px solid rgba(255,255,255,0.1)',
+        }}
+      >
+        <div className="container-fluid px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between">
+          <div className="d-flex align-items-center gap-3">
+            <button
+              type="button"
+              className="btn p-2 border-0 text-white d-flex align-items-center justify-content-center"
+              aria-label="Open menu"
+              onClick={() => setDrawerOpen(true)}
+              style={{ background: 'rgba(255,255,255,0.08)', borderRadius: '8px' }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+
+            <a
+              href="/"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/');
+                }
+              }}
+              className="d-flex align-items-center text-decoration-none"
+            >
+              <img
+                src="/landing_page/assets/images/logo_v1.png"
+                alt="Godrej Blue New Alipore"
+                style={{ height: '42px', width: 'auto', objectFit: 'contain' }}
+              />
+            </a>
+          </div>
+
+          <nav className="d-none d-xl-flex align-items-center gap-3">
+            {NAV_LINKS.slice(0, 7).map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => handleAnchor(e, item.href)}
+                className="text-white text-decoration-none small fw-medium px-2 py-1"
+                style={{ opacity: 0.92 }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-light d-none d-md-inline-flex fw-semibold px-3"
+              onClick={() => onOpenModal('brochure')}
+            >
+              Download Brochure
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm fw-semibold px-3 text-white"
+              style={{ backgroundColor: '#7a1c38', borderColor: '#7a1c38' }}
+              onClick={() => onOpenModal('enquiry')}
+            >
+              Enquire Now
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Slide-out Drawer */}
+      {drawerOpen && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100"
+          style={{ backgroundColor: 'rgba(0,0,0,0.55)', zIndex: 1060 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDrawerOpen(false);
+          }}
+        >
+          <aside
+            className="h-100 bg-white d-flex flex-column shadow-lg"
+            style={{ width: '300px', maxWidth: '85vw', overflowY: 'auto' }}
+          >
+            <div
+              className="d-flex align-items-center justify-content-between p-3 text-white"
+              style={{ backgroundColor: '#001f4d' }}
+            >
+              <span className="fw-bold">GODREJ BLUE</span>
+              <button
+                type="button"
+                className="btn p-1 border-0 text-white"
+                aria-label="Close menu"
+                onClick={() => setDrawerOpen(false)}
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-3 d-flex flex-column gap-1 flex-grow-1">
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => handleAnchor(e, item.href)}
+                  className="text-dark text-decoration-none py-2 px-3 rounded fw-medium"
+                  style={{ borderBottom: '1px solid #f1f5f9' }}
+                >
+                  {item.label}
+                </a>
+              ))}
+
+              <div className="mt-4 d-grid gap-2">
+                <button
+                  type="button"
+                  className="btn text-white fw-semibold"
+                  style={{ backgroundColor: '#002e6e' }}
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    onOpenModal('enquiry');
+                  }}
+                >
+                  Enquire Now
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-primary fw-semibold"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    onOpenModal('brochure');
+                  }}
+                >
+                  Download Brochure
+                </button>
+                <a
+                  href="/admin"
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      setDrawerOpen(false);
+                      onNavigate('/admin');
+                    }
+                  }}
+                  className="btn btn-light btn-sm text-muted mt-2"
+                >
+                  Admin CRM Portal
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Floating Right Vertical Action Tabs (Desktop) */}
+      <div
+        className="d-none d-lg-flex flex-column gap-2 position-fixed end-0"
+        style={{ top: '35%', zIndex: 1020 }}
+      >
+        <button
+          type="button"
+          className="btn text-white fw-semibold shadow"
+          style={{
+            backgroundColor: '#1e293b',
+            writingMode: 'vertical-rl',
+            padding: '14px 10px',
+            borderRadius: '8px 0 0 8px',
+            fontSize: '13px',
+            letterSpacing: '0.5px',
+          }}
+          onClick={() => onOpenModal('brochure')}
+        >
+          Download Brochure
+        </button>
+        <button
+          type="button"
+          className="btn text-white fw-semibold shadow"
+          style={{
+            backgroundColor: '#7a1c38',
+            writingMode: 'vertical-rl',
+            padding: '14px 10px',
+            borderRadius: '8px 0 0 8px',
+            fontSize: '13px',
+            letterSpacing: '0.5px',
+          }}
+          onClick={() => onOpenModal('enquiry')}
+        >
+          ENQUIRE NOW
+        </button>
+      </div>
+
+      {/* Sticky Mobile Bottom CTA Bar */}
+      <div
+        className="d-lg-none fixed-bottom bg-white border-top shadow-lg p-2 d-flex gap-2"
+        style={{ zIndex: 1025 }}
+      >
+        <button
+          type="button"
+          className="btn btn-outline-dark flex-fill fw-semibold btn-sm py-2"
+          onClick={() => onOpenModal('brochure')}
+        >
+          Brochure
+        </button>
+        <button
+          type="button"
+          className="btn text-white flex-fill fw-semibold btn-sm py-2"
+          style={{ backgroundColor: '#7a1c38' }}
+          onClick={() => onOpenModal('enquiry')}
+        >
+          Enquire Now
+        </button>
+      </div>
+    </>
+  );
+}

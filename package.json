@@ -1,16 +1,17 @@
 {
   "name": "godrej-blue",
-  "version": "1.0.0",
-  "description": "Godrej Blue Kolkata landing page with MongoDB lead collection and duplicate IP detection.",
-  "main": "server.js",
+  "version": "2.0.0",
+  "description": "Full-stack React + Vite frontend and Express + MongoDB backend for Godrej Blue Kolkata.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node backend/server.js",
+    "dev:frontend": "vite --config frontend/vite.config.js frontend",
+    "build": "vite build --config frontend/vite.config.js frontend",
+    "preview": "vite preview --config frontend/vite.config.js frontend"
   },
   "engines": {
     "node": ">=18.0.0"
   },
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^16.4.7",

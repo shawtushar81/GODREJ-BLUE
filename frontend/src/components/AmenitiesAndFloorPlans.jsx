@@ -1,0 +1,183 @@
+import React, { useState } from 'react';
+
+const AMENITY_PILLARS = [
+  {
+    title: '5+ Pondside Amenities',
+    image: '/landing_page/assets/images/amenities_icon_5_pondside.png',
+    items: ['Viewing Deck over Natural Pond', 'Pondside Promenade', 'Serene Sit-outs', 'Reflexology Path', 'Yoga Lawn'],
+  },
+  {
+    title: '15+ Clubhouse Amenities',
+    image: '/landing_page/assets/images/amenities_icon_15_clubhouse.png',
+    items: ['Infinity Edge Swimming Pool', 'State-of-the-Art Gymnasium', 'Indoor Games & Squash', 'Banquet & Lounge', 'Mini Theatre & Library'],
+  },
+  {
+    title: '20+ Podium Amenities',
+    image: '/landing_page/assets/images/amenities_icon_20_podium.png',
+    items: ['Vehicle-Free Landscaped Podium', 'Kids Play Zone', 'Senior Citizen Corner', 'Jogging & Cycling Track', 'Multi-purpose Court'],
+  },
+];
+
+const FLOOR_PLANS = [
+  {
+    key: '3bhk',
+    label: '3 BHK',
+    area: '1500 TO 2100 sq.ft',
+    price: '₹ 2.6 Cr Onwards**',
+    image: '/landing_page/assets/img/plans/pdf_plan_p29_Im0.png',
+    highlights: [
+      'Expansive living & dining overlooking landscaped greens',
+      '3 spacious bedrooms with cross-ventilation',
+      'Modular kitchen with utility balcony',
+    ],
+  },
+  {
+    key: '4bhk',
+    label: '4 BHK',
+    area: '2400 sq.ft',
+    price: '₹ 4 Cr Onwards**',
+    image: '/landing_page/assets/img/plans/pdf_plan_p32_Im0.png',
+    highlights: [
+      'Corner-oriented luxury residence with wide deck',
+      '4 well-proportioned bedrooms & walk-in wardrobe zone',
+      'Private foyer & dual-aspect natural light',
+    ],
+  },
+  {
+    key: '4bhk_servant',
+    label: '4 BHK + SERVANT',
+    area: '2900 sq.ft',
+    price: '₹ 4.72 Cr Onwards**',
+    image: '/landing_page/assets/img/plans/pdf_plan_p33_Im0.png',
+    highlights: [
+      'Grand flagship residences in premium pond-facing towers',
+      'Dedicated staff quarter with separate service entry',
+      'Panoramic deck & bespoke master suite',
+    ],
+  },
+];
+
+export default function AmenitiesAndFloorPlans({ onOpenModal }) {
+  const [activePlanKey, setActivePlanKey] = useState('3bhk');
+  const activePlan = FLOOR_PLANS.find((p) => p.key === activePlanKey) || FLOOR_PLANS[0];
+
+  return (
+    <>
+      {/* Amenities Section */}
+      <section id="amenities" className="py-5" style={{ backgroundColor: '#f8fafc' }}>
+        <div className="container py-lg-3">
+          <div className="text-center mb-5">
+            <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
+              40+ Curated Lifestyle Experiences
+            </span>
+            <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
+              Amenities Across Pondside, Clubhouse &amp; Podium
+            </h2>
+          </div>
+
+          <div className="row g-4">
+            {AMENITY_PILLARS.map((pillar) => (
+              <div className="col-md-4" key={pillar.title}>
+                <div className="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+                  <img
+                    src={pillar.image}
+                    alt={pillar.title}
+                    className="mx-auto mb-3"
+                    style={{ height: '72px', width: 'auto', objectFit: 'contain' }}
+                  />
+                  <h4 className="fw-bold mb-3" style={{ color: '#002e6e' }}>
+                    {pillar.title}
+                  </h4>
+                  <ul className="list-unstyled text-secondary small mb-0 d-flex flex-column gap-2">
+                    {pillar.items.map((item) => (
+                      <li key={item}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Floor Plans & Pricing Section */}
+      <section id="floor-plans" className="py-5 bg-white">
+        <div className="container py-lg-3">
+          <div className="text-center mb-4">
+            <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
+              Residences &amp; Configurations
+            </span>
+            <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
+              Floor Plans &amp; Indicative Pricing
+            </h2>
+          </div>
+
+          <div className="d-flex justify-content-center flex-wrap gap-2 mb-4">
+            {FLOOR_PLANS.map((plan) => {
+              const isActive = plan.key === activePlanKey;
+              return (
+                <button
+                  key={plan.key}
+                  type="button"
+                  onClick={() => setActivePlanKey(plan.key)}
+                  className={`btn px-4 py-2 fw-semibold rounded-pill ${
+                    isActive ? 'text-white shadow-sm' : 'btn-outline-secondary'
+                  }`}
+                  style={isActive ? { backgroundColor: '#002e6e', borderColor: '#002e6e' } : {}}
+                >
+                  {plan.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div className="row g-0 align-items-center">
+              <div className="col-lg-6 bg-light p-4 text-center">
+                <img
+                  src={activePlan.image}
+                  alt={`${activePlan.label} Floor Plan`}
+                  className="img-fluid rounded-3"
+                  style={{ maxHeight: '380px', objectFit: 'contain' }}
+                />
+              </div>
+              <div className="col-lg-6 p-4 p-lg-5">
+                <span className="badge bg-primary-subtle text-primary mb-2 px-3 py-2">
+                  {activePlan.label}
+                </span>
+                <h3 className="fw-bold mb-1" style={{ color: '#001f4d' }}>
+                  {activePlan.area}
+                </h3>
+                <div className="fs-4 fw-bold mb-3" style={{ color: '#7a1c38' }}>
+                  {activePlan.price}
+                </div>
+                <ul className="list-unstyled text-secondary mb-4 d-flex flex-column gap-2">
+                  {activePlan.highlights.map((hl) => (
+                    <li key={hl}>✓ {hl}</li>
+                  ))}
+                </ul>
+                <div className="d-flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn text-white fw-semibold px-4"
+                    style={{ backgroundColor: '#002e6e' }}
+                    onClick={() => onOpenModal('brochure')}
+                  >
+                    Download Floor Plan PDF
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-dark fw-semibold px-4"
+                    onClick={() => onOpenModal('enquiry')}
+                  >
+                    Request Cost Sheet
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

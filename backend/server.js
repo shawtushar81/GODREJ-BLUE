@@ -22,6 +22,8 @@ const ALLOWED_ORIGINS = [
   'https://godrej-blue.onrender.com',
   'http://localhost:8080',
   'http://127.0.0.1:8080',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
   'http://localhost:5500',
   'http://127.0.0.1:5500',
   'http://localhost:3000',
@@ -436,8 +438,12 @@ app.get('/api/leads', async (req, res) => {
 // ==========================================
 // Admin Panel Endpoints
 // ==========================================
-app.get('/admin', (req, res) => {
-  res.sendFile(path.join(__dirname, 'admin.html'));
+app.get('/admin', (req, res, next) => {
+  const distIndex = path.join(__dirname, '..', 'frontend', 'dist', 'index.html');
+  if (fs.existsSync(distIndex)) {
+    return res.sendFile(distIndex);
+  }
+  return res.status(404).json({ error: 'Frontend build not found' });
 });
 
 app.post('/api/admin/login', (req, res) => {
@@ -625,20 +631,25 @@ app.get('/api/admin/export', async (req, res) => {
   }
 });
 
-app.use(
-  express.static(__dirname, {
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html') || filePath.endsWith('.js')) {
-        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-      }
-    },
-  })
-);
+const FRONTEND_DIST = path.join(__dirname, '..', 'frontend', 'dist');
 
-app.get(['/', '/price', '/floor-plans', '/location', '/amenities', '/construction-updates', '/blogs'], (req, res) => {
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+if (fs.existsSync(FRONTEND_DIST)) {
+  app.use(express.static(FRONTEND_DIST));
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(FRONTEND_DIST, 'index.html'));
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({
+      status: 'online',
+      service: 'godrej-blue-backend',
+      enquiryEndpoint: '/api/enquiry',
+      health: '/api/status',
+    });
+  });
+}
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 Godrej Blue Web Server running on: http://localhost:${PORT}`);
