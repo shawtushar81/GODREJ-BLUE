@@ -362,7 +362,9 @@ export default function AdminPage({ onNavigate }) {
                           <span className="badge bg-secondary-subtle text-dark">{lead.status || 'New'}</span>
                         </td>
                         <td className="text-muted">
-                          {lead.submitted_at ? new Date(lead.submitted_at).toLocaleString() : '-'}
+                          {(lead.createdAt || lead.submittedAt || lead.submitted_at)
+                            ? new Date(lead.createdAt || lead.submittedAt || lead.submitted_at).toLocaleString()
+                            : '-'}
                         </td>
                         <td className="text-end">
                           <button
