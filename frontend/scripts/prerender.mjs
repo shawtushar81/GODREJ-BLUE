@@ -40,14 +40,19 @@ async function run() {
     mod = await import(fallbackEntryUrl);
   }
 
-  const { SEO_ROUTES, SITE_BASE_URL, renderRoute } = mod;
+  const { SEO_ROUTES, SITE_BASE_URL, renderRoute, buildRouteJsonLd } = mod;
 
   for (const route of PRERENDER_ROUTES) {
     const appHtml = renderRoute(route);
     const seo = SEO_ROUTES[route] || SEO_ROUTES['/'];
     const canonical = seo.canonical || `${SITE_BASE_URL}${route}`;
+    const jsonLd = buildRouteJsonLd(route, seo.title, seo.description, canonical);
 
     let html = template.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+    html = html.replace(
+      '<!-- ROUTE_JSON_LD -->',
+      `<script id="route-jsonld" type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+    );
     html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttr(seo.title)}</title>`);
 
     if (/<meta\s+name="description"/i.test(html)) {
@@ -84,10 +89,11 @@ async function run() {
 
     const hasH1 = /<h1[\s>]/i.test(appHtml);
     const hasRera = appHtml.includes('WBRERA/P/KOL/2024/002211');
-    if (!hasH1 || !hasRera) {
-      throw new Error(`Pre-render verification failed for ${route}: hasH1=${hasH1}, hasRera=${hasRera}`);
+    const types = (jsonLd['@graph'] || []).map((g) => g['@type']);
+    if (!hasH1 || !hasRera || !types.includes('WebPage') || !types.includes('BreadcrumbList')) {
+      throw new Error(`Pre-render verification failed for ${route}: hasH1=${hasH1}, hasRera=${hasRera}, types=${types.join(',')}`);
     }
-    console.log(`✅ Pre-rendered ${route} -> ${path.relative(distDir, outPath)} (H1: ${hasH1}, RERA: ${hasRera})`);
+    console.log(`✅ Pre-rendered ${route} -> ${path.relative(distDir, outPath)} (H1: ${hasH1}, RERA: ${hasRera}, JSON-LD: [${types.join(', ')}])`);
   }
 
   fs.rmSync(ssrDir, { recursive: true, force: true });

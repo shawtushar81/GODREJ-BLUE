@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { SEO_ROUTES, SITE_BASE_URL, truncateSeo } from '../data/seoRoutes';
+import { buildRouteJsonLd } from '../data/structuredData';
 
 export default function SeoHead({ routeKey, customTitle, customDescription, customCanonical }) {
   const base = SEO_ROUTES[routeKey] || SEO_ROUTES['/'];
@@ -25,7 +26,18 @@ export default function SeoHead({ routeKey, customTitle, customDescription, cust
       document.head.appendChild(canonicalLink);
     }
     canonicalLink.setAttribute('href', canonical);
-  }, [title, description, canonical]);
+
+    let jsonLdScript = document.getElementById('route-jsonld');
+    if (!jsonLdScript) {
+      jsonLdScript = document.createElement('script');
+      jsonLdScript.id = 'route-jsonld';
+      jsonLdScript.type = 'application/ld+json';
+      document.head.appendChild(jsonLdScript);
+    }
+    jsonLdScript.textContent = JSON.stringify(
+      buildRouteJsonLd(routeKey, title, description, canonical)
+    );
+  }, [routeKey, title, description, canonical]);
 
   return null;
 }
