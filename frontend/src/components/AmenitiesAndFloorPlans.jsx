@@ -81,8 +81,10 @@ export default function AmenitiesAndFloorPlans({ onOpenModal }) {
                 <div className="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
                   <img
                     src={pillar.image}
-                    alt={pillar.title}
+                    alt={`${pillar.title} icon at Godrej Blue New Alipore`}
                     className="mx-auto mb-3"
+                    loading="lazy"
+                    decoding="async"
                     style={{ height: '72px', width: 'auto', objectFit: 'contain' }}
                   />
                   <h4 className="fw-bold mb-3" style={{ color: '#002e6e' }}>
@@ -136,8 +138,10 @@ export default function AmenitiesAndFloorPlans({ onOpenModal }) {
               <div className="col-lg-6 bg-light p-4 text-center">
                 <img
                   src={activePlan.image}
-                  alt={`${activePlan.label} Floor Plan`}
+                  alt={`${activePlan.label} unit floor plan layout at Godrej Blue New Alipore`}
                   className="img-fluid rounded-3"
+                  loading="lazy"
+                  decoding="async"
                   style={{ maxHeight: '380px', objectFit: 'contain' }}
                 />
               </div>

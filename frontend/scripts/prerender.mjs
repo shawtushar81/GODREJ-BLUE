@@ -96,6 +96,24 @@ async function run() {
     console.log(`✅ Pre-rendered ${route} -> ${path.relative(distDir, outPath)} (H1: ${hasH1}, RERA: ${hasRera}, JSON-LD: [${types.join(', ')}])`);
   }
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const sitemapRoutes = PRERENDER_ROUTES.filter((r) => r !== '/thank-you');
+  const sitemapXml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...sitemapRoutes.map((r) => {
+      const loc = `${SITE_BASE_URL}${r === '/' ? '/' : r}`;
+      const priority = r === '/' ? '1.0' : '0.8';
+      return `  <url>\n    <loc>${escapeAttr(loc)}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;
+    }),
+    '</urlset>',
+    '',
+  ].join('\n');
+
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+  fs.writeFileSync(path.resolve(__dirname, '../public/sitemap.xml'), sitemapXml, 'utf8');
+  console.log(`✅ Generated sitemap.xml with ${sitemapRoutes.length} URLs (lastmod: ${todayIso})`);
+
   fs.rmSync(ssrDir, { recursive: true, force: true });
 }
 

@@ -9,8 +9,10 @@ export default function HeroAndOverview({ onOpenModal }) {
           <source media="(max-width: 767px)" srcSet="/landing_page/assets/images/blue_mob_30.webp" />
           <img
             src="/landing_page/assets/images/blue_desk_30.webp"
-            alt="Godrej Blue New Alipore — BL Saha Road"
+            alt="Godrej Blue residential project on BL Saha Road, New Alipore, Kolkata"
             className="w-100 d-block"
+            fetchPriority="high"
+            decoding="async"
             style={{ maxHeight: '760px', objectFit: 'cover' }}
           />
         </picture>
@@ -66,8 +68,10 @@ export default function HeroAndOverview({ onOpenModal }) {
               <div className="position-relative rounded-4 overflow-hidden shadow-lg">
                 <img
                   src="/landing_page/assets/img/overview-image-2.jpg"
-                  alt="Godrej Blue Overview"
+                  alt="Godrej Blue landscaped podium and pondside living overview in New Alipore"
                   className="img-fluid w-100"
+                  loading="lazy"
+                  decoding="async"
                   style={{ objectFit: 'cover', maxHeight: '460px' }}
                 />
                 <div

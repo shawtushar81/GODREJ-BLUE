@@ -51,7 +51,9 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
             <div className="col-lg-3 text-center">
               <img
                 src="/assets/img/godrej_properties_logo.svg"
-                alt="Godrej Properties"
+                alt="Godrej Properties Limited developer logo"
+                loading="lazy"
+                decoding="async"
                 style={{ maxWidth: '200px', width: '100%' }}
               />
             </div>

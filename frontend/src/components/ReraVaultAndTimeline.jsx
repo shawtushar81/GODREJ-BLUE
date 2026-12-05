@@ -21,8 +21,10 @@ export default function ReraVaultAndTimeline({ onOpenModal }) {
               <div className="card border-0 shadow-sm rounded-4 p-4 bg-white">
                 <img
                   src="/landing_page/assets/img/updated_rera_qr.png"
-                  alt="WBRERA QR Code"
+                  alt="WBRERA registration QR code WBRERA/P/KOL/2024/002211 for Godrej Blue"
                   className="mx-auto mb-3"
+                  loading="lazy"
+                  decoding="async"
                   style={{ width: '160px', height: '160px', objectFit: 'contain' }}
                 />
                 <div className="fw-bold small" style={{ color: '#001f4d' }}>
