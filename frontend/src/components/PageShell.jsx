@@ -48,6 +48,13 @@ export default function PageShell({ children }) {
               </button>
               <button
                 type="button"
+                className="btn btn-outline-light btn-sm fw-semibold"
+                onClick={() => navigate('/blog')}
+              >
+                Blog
+              </button>
+              <button
+                type="button"
                 className="btn btn-outline-secondary btn-sm text-white-50"
                 onClick={() => navigate('/admin')}
               >

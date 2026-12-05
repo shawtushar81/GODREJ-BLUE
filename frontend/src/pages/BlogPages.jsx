@@ -1,24 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import SeoHead from '../components/SeoHead';
 import PageShell from '../components/PageShell';
 import { SITE_BASE_URL } from '../data/seoRoutes';
+import { buildBlogPostJsonLd } from '../data/structuredData';
 import projectData from '../data/project.json';
+import publishedBlogs from '../data/publishedBlogs.json';
 
 export function BlogListPage() {
-  const [blogs, setBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch('/assets/data/blogs.json')
-      .then((r) => r.json())
-      .then((d) => {
-        if (Array.isArray(d)) setBlogs(d);
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
-
   return (
     <PageShell>
       {() => (
@@ -27,7 +16,7 @@ export function BlogListPage() {
           <section className="py-5 bg-light border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
-                {projectData.project.name} Knowledge Hub &amp; Articles
+                {projectData.project.name} Blog &amp; Buyer Guides
               </h1>
               <p className="text-secondary mb-0">
                 {projectData.project.location} | {projectData.project.rera.registration_number}
@@ -36,20 +25,23 @@ export function BlogListPage() {
           </section>
           <section className="py-5">
             <div className="container">
-              {loading ? (
-                <p className="text-muted">Loading articles...</p>
+              {publishedBlogs.length === 0 ? (
+                <div className="alert alert-info">
+                  No blog posts are published yet. Scheduled posts publish automatically on their scheduled dates.
+                </div>
               ) : (
                 <div className="row g-4">
-                  {blogs.slice(0, 24).map((b) => (
+                  {publishedBlogs.map((b) => (
                     <div className="col-md-6 col-lg-4" key={b.slug || b.id}>
                       <div className="card h-100 border-0 shadow-sm rounded-4 p-4">
-                        <span className="badge bg-primary-subtle text-primary align-self-start mb-2">
-                          {b.category}
-                        </span>
+                        <div className="d-flex justify-content-between align-items-center mb-2">
+                          <span className="badge bg-primary-subtle text-primary">{b.category}</span>
+                          <small className="text-muted">{b.publish_date}</small>
+                        </div>
                         <h2 className="h5 fw-bold mb-2" style={{ color: '#001f4d' }}>
                           {b.title}
                         </h2>
-                        <p className="small text-secondary mb-3">{b.summary}</p>
+                        <p className="small text-secondary mb-3">{b.meta_description || b.summary}</p>
                         <Link
                           to={`/blog/${b.slug}`}
                           className="btn btn-sm btn-outline-primary align-self-start mt-auto"
@@ -71,21 +63,44 @@ export function BlogListPage() {
 
 export function BlogDetailPage() {
   const { slug } = useParams();
-  const [post, setPost] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const post = publishedBlogs.find((item) => item.slug === slug) || null;
 
-  useEffect(() => {
-    fetch('/assets/data/blogs.json')
-      .then((r) => r.json())
-      .then((d) => {
-        if (Array.isArray(d)) {
-          const found = d.find((item) => item.slug === slug);
-          setPost(found || null);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [slug]);
+  if (!post) {
+    return (
+      <PageShell>
+        {() => (
+          <>
+            <SeoHead
+              routeKey="/blog"
+              customTitle="404 - Article Not Found | Godrej Blue"
+              customDescription="The requested article could not be found."
+              customCanonical={`${SITE_BASE_URL}/blog`}
+              skipTruncate
+            />
+            <section className="py-5">
+              <div className="container" style={{ maxWidth: '760px' }}>
+                <h1 className="h2 fw-bold mb-3" style={{ color: '#001f4d' }}>
+                  404 — Article Not Found
+                </h1>
+                <p className="text-secondary mb-3">
+                  This article does not exist or has not reached its scheduled publish date yet.
+                </p>
+                <p className="small text-muted mb-4">
+                  Project WB RERA: {projectData.project.rera.registration_number}
+                </p>
+                <Link to="/blog" className="btn btn-primary btn-sm">
+                  ← View Published Articles
+                </Link>
+              </div>
+            </section>
+          </>
+        )}
+      </PageShell>
+    );
+  }
+
+  const canonical = `${SITE_BASE_URL}/blog/${post.slug}`;
+  const jsonLd = buildBlogPostJsonLd(post, canonical);
 
   return (
     <PageShell>
@@ -93,38 +108,37 @@ export function BlogDetailPage() {
         <>
           <SeoHead
             routeKey="/blog"
-            customTitle={post ? `${post.title} | Godrej Blue` : 'Article | Godrej Blue New Alipore'}
-            customDescription={post?.summary}
-            customCanonical={`${SITE_BASE_URL}/blog/${slug}`}
+            customTitle={post.meta_title || post.title}
+            customDescription={post.meta_description || post.summary}
+            customCanonical={canonical}
+            customOgType="article"
+            customJsonLd={jsonLd}
+            skipTruncate
           />
           <section className="py-5">
             <div className="container" style={{ maxWidth: '860px' }}>
-              <Link to="/blog" className="btn btn-sm btn-outline-secondary mb-3">
-                ← Back to Blog
-              </Link>
-              {loading ? (
-                <>
-                  <h1 className="h2 fw-bold" style={{ color: '#001f4d' }}>Loading Article...</h1>
-                </>
-              ) : !post ? (
-                <>
-                  <h1 className="h2 fw-bold" style={{ color: '#001f4d' }}>Article Not Found</h1>
-                  <p className="text-secondary">
-                    Explore {projectData.project.name} at {projectData.project.location} ({projectData.project.rera.registration_number}).
-                  </p>
-                </>
-              ) : (
-                <article>
-                  <span className="badge bg-primary-subtle text-primary mb-2">{post.category}</span>
-                  <h1 className="h2 fw-bold mb-3" style={{ color: '#001f4d' }}>
-                    {post.title}
-                  </h1>
-                  <div
-                    className="lh-lg text-dark"
-                    dangerouslySetInnerHTML={{ __html: post.contentHtml || `<p>${post.summary}</p>` }}
-                  />
-                </article>
-              )}
+              <nav aria-label="breadcrumb" className="mb-3 small">
+                <Link to="/" className="text-decoration-none">Home</Link>
+                {' / '}
+                <Link to="/blog" className="text-decoration-none">Blog</Link>
+                {' / '}
+                <span className="text-muted">{post.title}</span>
+              </nav>
+
+              <article>
+                <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <span className="badge bg-primary-subtle text-primary">{post.category}</span>
+                  <small className="text-muted">Published: {post.publish_date}</small>
+                  <small className="text-muted">• {post.readTime}</small>
+                </div>
+                <h1 className="h2 fw-bold mb-4" style={{ color: '#001f4d' }}>
+                  {post.title}
+                </h1>
+                <div
+                  className="lh-lg text-dark blog-article-body"
+                  dangerouslySetInnerHTML={{ __html: post.contentHtml }}
+                />
+              </article>
             </div>
           </section>
         </>

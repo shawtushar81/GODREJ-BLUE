@@ -413,3 +413,55 @@ export function FaqPage() {
     </PageShell>
   );
 }
+
+export function ContactPage() {
+  return (
+    <PageShell>
+      {(onOpenModal) => (
+        <>
+          <SeoHead routeKey="/contact" />
+          <section className="py-5 bg-light border-bottom">
+            <div className="container">
+              <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
+                Contact Sales Team — {projectData.project.name}
+              </h1>
+              <p className="text-secondary mb-0">
+                {projectData.project.location} | {projectData.project.rera.registration_number}
+              </p>
+            </div>
+          </section>
+          <section className="py-5">
+            <div className="container" style={{ maxWidth: '720px' }}>
+              <div className="card border-0 shadow-sm rounded-4 p-4">
+                <h2 className="h4 fw-bold mb-3" style={{ color: '#001f4d' }}>
+                  Request Information or Schedule a Site Visit
+                </h2>
+                <p className="text-secondary mb-4">
+                  Submit an enquiry to connect with the Godrej Properties sales team for floor plans,
+                  pricing updates, and site visit scheduling.
+                </p>
+                <div className="d-flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn text-white fw-semibold px-4"
+                    style={{ backgroundColor: '#7a1c38' }}
+                    onClick={() => onOpenModal('enquiry')}
+                  >
+                    Enquire Now
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary fw-semibold px-4"
+                    onClick={() => onOpenModal('brochure')}
+                  >
+                    Request Brochure
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+    </PageShell>
+  );
+}

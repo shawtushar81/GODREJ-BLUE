@@ -827,6 +827,21 @@ const FRONTEND_DIST = path.join(__dirname, '..', 'frontend', 'dist');
 if (fs.existsSync(FRONTEND_DIST)) {
   app.use(express.static(FRONTEND_DIST));
 
+  // Unpublished or unknown /blog/:slug must return HTTP 404
+  app.get('/blog/:slug', (req, res) => {
+    const slug = String(req.params.slug || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    const postHtml = path.join(FRONTEND_DIST, 'blog', slug, 'index.html');
+    if (slug && fs.existsSync(postHtml)) {
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+      return res.sendFile(postHtml);
+    }
+    const notFound = path.join(FRONTEND_DIST, '404.html');
+    if (fs.existsSync(notFound)) {
+      return res.status(404).sendFile(notFound);
+    }
+    return res.status(404).send('404 Not Found');
+  });
+
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/')) return next();
     res.sendFile(path.join(FRONTEND_DIST, 'index.html'));

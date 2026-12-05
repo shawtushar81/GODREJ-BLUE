@@ -2,22 +2,39 @@ import { useEffect } from 'react';
 import { SEO_ROUTES, SITE_BASE_URL, truncateSeo } from '../data/seoRoutes';
 import { buildRouteJsonLd } from '../data/structuredData';
 
-export default function SeoHead({ routeKey, customTitle, customDescription, customCanonical }) {
+function setMetaTag(attrName, attrVal, content) {
+  let el = document.querySelector(`meta[${attrName}="${attrVal}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attrName, attrVal);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+export default function SeoHead({
+  routeKey,
+  customTitle,
+  customDescription,
+  customCanonical,
+  customOgType = 'website',
+  customJsonLd = null,
+  skipTruncate = false,
+}) {
   const base = SEO_ROUTES[routeKey] || SEO_ROUTES['/'];
-  const title = truncateSeo(customTitle || base.title, 59);
-  const description = truncateSeo(customDescription || base.description, 154);
+  const rawTitle = customTitle || base.title;
+  const rawDesc = customDescription || base.description;
+  const title = skipTruncate ? rawTitle : truncateSeo(rawTitle, 59);
+  const description = skipTruncate ? rawDesc : truncateSeo(rawDesc, 154);
   const canonical = customCanonical || base.canonical || `${SITE_BASE_URL}${routeKey}`;
 
   useEffect(() => {
     document.title = title;
-
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.setAttribute('content', description);
+    setMetaTag('name', 'description', description);
+    setMetaTag('property', 'og:title', title);
+    setMetaTag('property', 'og:description', description);
+    setMetaTag('property', 'og:type', customOgType);
+    setMetaTag('property', 'og:url', canonical);
 
     let canonicalLink = document.querySelector('link[rel="canonical"]');
     if (!canonicalLink) {
@@ -34,10 +51,10 @@ export default function SeoHead({ routeKey, customTitle, customDescription, cust
       jsonLdScript.type = 'application/ld+json';
       document.head.appendChild(jsonLdScript);
     }
-    jsonLdScript.textContent = JSON.stringify(
-      buildRouteJsonLd(routeKey, title, description, canonical)
-    );
-  }, [routeKey, title, description, canonical]);
+    const payload =
+      customJsonLd || buildRouteJsonLd(routeKey, title, description, canonical);
+    jsonLdScript.textContent = JSON.stringify(payload);
+  }, [routeKey, title, description, canonical, customOgType, customJsonLd]);
 
   return null;
 }

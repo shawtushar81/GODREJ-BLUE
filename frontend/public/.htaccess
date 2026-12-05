@@ -1,3 +1,5 @@
+ErrorDocument 404 /404.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -7,6 +9,16 @@
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # SPA fallback to index.html for React routes (/admin, /thankyou, /price, etc.)
+  # Unpublished or non-existent blog posts must return HTTP 404
+  RewriteRule ^blog/.+ /404.html [R=404,L]
+
+  # SPA fallback to index.html for other React routes
   RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Short revalidation cache for HTML, JSON, and sitemap so scheduled posts appear on the right day
+  <FilesMatch "\.(html|json|xml)$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
 </IfModule>

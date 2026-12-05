@@ -137,6 +137,18 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
                 Download Brochure
               </button>
               <a
+                href="/blog"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('/blog');
+                  }
+                }}
+                className="btn btn-outline-light btn-sm fw-semibold"
+              >
+                Blog
+              </a>
+              <a
                 href="/admin"
                 onClick={(e) => {
                   if (onNavigate) {

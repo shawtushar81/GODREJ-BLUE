@@ -1,4 +1,5 @@
 import projectData from './project.json';
+import publisherConfig from './publisherConfig.json';
 import { SEO_ROUTES, SITE_BASE_URL } from './seoRoutes';
 
 const RERA_ID = projectData.project.rera.registration_number;
@@ -14,9 +15,54 @@ const BREADCRUMB_LABELS = {
   '/rera': 'RERA',
   '/faq': 'FAQ',
   '/blog': 'Blog',
+  '/contact': 'Contact',
   '/thank-you': 'Thank You',
   '/admin': 'Admin',
 };
+
+export function buildBlogPostJsonLd(post, canonicalUrl) {
+  const url = canonicalUrl || `${SITE_BASE_URL}/blog/${post.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: post.meta_title || post.title,
+        description: post.meta_description || post.summary || '',
+        inLanguage: 'en-IN',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_BASE_URL}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
+        ],
+      },
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: post.title,
+        description: post.meta_description || post.summary || '',
+        datePublished: post.publish_date,
+        dateModified: post.publish_date,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': `${url}#webpage` },
+        keywords: [post.primary_keyword, ...(post.secondary_keywords || [])].filter(Boolean).join(', '),
+        author: {
+          '@type': 'Organization',
+          name: publisherConfig.publisherName,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: publisherConfig.publisherName,
+        },
+      },
+    ],
+  };
+}
 
 const PROJECT_ROUTES = new Set([
   '/',

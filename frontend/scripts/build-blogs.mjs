@@ -1,0 +1,286 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '../..');
+const blogsSourceDir = path.join(rootDir, 'kolkata-38-blogs', 'godrej-blue-blogs', 'blogs');
+const publisherConfigPath = path.resolve(__dirname, '../src/data/publisherConfig.json');
+const outPublishedJson = path.resolve(__dirname, '../src/data/publishedBlogs.json');
+const outPublicJson = path.resolve(__dirname, '../public/assets/data/blogs.json');
+
+export function getTodayIST() {
+  if (process.env.BLOG_PUBLISH_DATE && /^\d{4}-\d{2}-\d{2}$/.test(process.env.BLOG_PUBLISH_DATE.trim())) {
+    return process.env.BLOG_PUBLISH_DATE.trim();
+  }
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+function parseFrontMatter(raw) {
+  if (!raw.startsWith('---')) return { data: {}, body: raw };
+  const endIdx = raw.indexOf('\n---', 3);
+  if (endIdx === -1) return { data: {}, body: raw };
+
+  const fmBlock = raw.slice(3, endIdx).trim();
+  const body = raw.slice(endIdx + 4).trim();
+  const data = {};
+
+  for (const line of fmBlock.split(/\r?\n/)) {
+    const colonIdx = line.indexOf(':');
+    if (colonIdx === -1) continue;
+    const key = line.slice(0, colonIdx).trim();
+    let val = line.slice(colonIdx + 1).trim();
+    if (val.startsWith('[') && val.endsWith(']')) {
+      data[key] = val
+        .slice(1, -1)
+        .split(',')
+        .map((s) => s.trim().replace(/^["']|["']$/g, ''))
+        .filter(Boolean);
+    } else {
+      data[key] = val.replace(/^["']|["']$/g, '');
+    }
+  }
+  return { data, body };
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatInline(text, publishedSlugs) {
+  let html = escapeHtml(text);
+  // Markdown links: [label](url)
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+    const cleanUrl = url.trim();
+    if (cleanUrl.startsWith('/blog/')) {
+      const targetSlug = cleanUrl.slice('/blog/'.length).replace(/\/+$/, '');
+      if (!publishedSlugs.has(targetSlug)) {
+        return label;
+      }
+    }
+    const isExternal = /^https?:\/\//i.test(cleanUrl);
+    if (isExternal) {
+      return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    }
+    return `<a href="${cleanUrl}">${label}</a>`;
+  });
+  // Bold & italic
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  return html;
+}
+
+function markdownToHtml(md, publishedSlugs) {
+  const lines = md.split(/\r?\n/);
+  const out = [];
+  let i = 0;
+  let skippedFirstH1 = false;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Skip the leading markdown # H1 because the page template renders the single <h1>
+    if (!skippedFirstH1 && /^#\s+/.test(trimmed)) {
+      skippedFirstH1 = true;
+      i++;
+      continue;
+    }
+
+    if (trimmed === '---') {
+      out.push('<hr class="my-4" />');
+      i++;
+      continue;
+    }
+
+    if (/^###\s+/.test(trimmed)) {
+      out.push(`<h3 class="h5 fw-bold mt-4 mb-2" style="color:#001f4d;">${formatInline(trimmed.replace(/^###\s+/, ''), publishedSlugs)}</h3>`);
+      i++;
+      continue;
+    }
+
+    if (/^##\s+/.test(trimmed)) {
+      out.push(`<h2 class="h4 fw-bold mt-4 mb-3" style="color:#001f4d;">${formatInline(trimmed.replace(/^##\s+/, ''), publishedSlugs)}</h2>`);
+      i++;
+      continue;
+    }
+
+    // Markdown table
+    if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|[\s\-:|]+\|$/.test(lines[i + 1].trim())) {
+      const headers = trimmed
+        .slice(1, -1)
+        .split('|')
+        .map((c) => c.trim());
+      i += 2; // skip header & separator
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        const cols = lines[i]
+          .trim()
+          .slice(1, -1)
+          .split('|')
+          .map((c) => c.trim());
+        rows.push(cols);
+        i++;
+      }
+      out.push(
+        '<div class="table-responsive my-3"><table class="table table-bordered table-striped table-sm align-middle mb-0">' +
+          '<thead class="table-light"><tr>' +
+          headers.map((h) => `<th>${formatInline(h, publishedSlugs)}</th>`).join('') +
+          '</tr></thead><tbody>' +
+          rows
+            .map(
+              (r) =>
+                '<tr>' +
+                r.map((c) => `<td>${formatInline(c, publishedSlugs)}</td>`).join('') +
+                '</tr>'
+            )
+            .join('') +
+          '</tbody></table></div>'
+      );
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+        i++;
+      }
+      out.push(
+        '<ol class="mb-3">' +
+          items.map((it) => `<li class="mb-1">${formatInline(it, publishedSlugs)}</li>`).join('') +
+          '</ol>'
+      );
+      continue;
+    }
+
+    // Unordered list
+    if (/^[-*]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*]\s+/, ''));
+        i++;
+      }
+      out.push(
+        '<ul class="mb-3">' +
+          items.map((it) => `<li class="mb-1">${formatInline(it, publishedSlugs)}</li>`).join('') +
+          '</ul>'
+      );
+      continue;
+    }
+
+    // Paragraph
+    const paraLines = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      lines[i].trim() !== '---' &&
+      !/^#{1,3}\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith('|') &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
+      !/^[-*]\s+/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i++;
+    }
+    out.push(`<p class="mb-3">${formatInline(paraLines.join(' '), publishedSlugs)}</p>`);
+  }
+
+  return out.join('\n');
+}
+
+function replacePlaceholders(text, cfg) {
+  return text
+    .replace(/\{\{PUBLISHER_NAME\}\}/g, cfg.publisherName)
+    .replace(/\{\{PUBLISHER_ROLE\}\}/g, cfg.publisherRole)
+    .replace(/\{\{AGENT_RERA\}\}/g, cfg.agentRera)
+    .replace(/\{\{CONTACT_URL\}\}/g, cfg.contactUrl);
+}
+
+export function buildScheduledBlogs() {
+  const cfg = JSON.parse(fs.readFileSync(publisherConfigPath, 'utf8'));
+  const todayIST = getTodayIST();
+  const maxPosts = Number(cfg.maxPosts || 20);
+
+  const files = fs
+    .readdirSync(blogsSourceDir)
+    .filter((f) => f.endsWith('.md'))
+    .sort()
+    .slice(0, maxPosts);
+
+  const parsedPosts = files.map((file, idx) => {
+    const raw = fs.readFileSync(path.join(blogsSourceDir, file), 'utf8');
+    const replaced = replacePlaceholders(raw, cfg);
+    if (/\{\{[^}]+\}\}/.test(replaced)) {
+      throw new Error(`Unreplaced placeholder found in ${file}`);
+    }
+    const { data, body } = parseFrontMatter(replaced);
+    return {
+      id: idx + 1,
+      file,
+      title: data.title || file,
+      meta_title: data.meta_title || data.title || file,
+      meta_description: data.meta_description || '',
+      slug: data.slug,
+      primary_keyword: data.primary_keyword || '',
+      secondary_keywords: Array.isArray(data.secondary_keywords) ? data.secondary_keywords : [],
+      publish_date: data.publish_date,
+      body,
+    };
+  });
+
+  const duePosts = parsedPosts.filter(
+    (p) => p.publish_date && p.publish_date <= todayIST
+  );
+  const publishedSlugs = new Set(duePosts.map((p) => p.slug));
+
+  const output = duePosts.map((p) => {
+    const wordCount = p.body.split(/\s+/).filter(Boolean).length;
+    const readMins = Math.max(1, Math.round(wordCount / 200));
+    return {
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      meta_title: p.meta_title,
+      meta_description: p.meta_description,
+      summary: p.meta_description,
+      primary_keyword: p.primary_keyword,
+      secondary_keywords: p.secondary_keywords,
+      category: p.primary_keyword ? p.primary_keyword.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Buyer Guide',
+      publish_date: p.publish_date,
+      date: p.publish_date,
+      readTime: `${readMins} min read`,
+      contentHtml: markdownToHtml(p.body, publishedSlugs),
+    };
+  });
+
+  fs.mkdirSync(path.dirname(outPublishedJson), { recursive: true });
+  fs.writeFileSync(outPublishedJson, JSON.stringify(output, null, 2), 'utf8');
+
+  fs.mkdirSync(path.dirname(outPublicJson), { recursive: true });
+  fs.writeFileSync(outPublicJson, JSON.stringify(output, null, 2), 'utf8');
+
+  console.log(
+    `📅 [Blogs] IST Date: ${todayIST} | Published: ${output.length} / ${parsedPosts.length} scheduled posts`
+  );
+  return { todayIST, total: parsedPosts.length, published: output };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  buildScheduledBlogs();
+}

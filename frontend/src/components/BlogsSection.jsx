@@ -1,32 +1,15 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import publishedBlogs from '../data/publishedBlogs.json';
 
 const PAGE_SIZE = 9;
 
 export default function BlogsSection() {
-  const [blogs, setBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const blogs = publishedBlogs;
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [activeBlog, setActiveBlog] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/assets/data/blogs.json')
-      .then((res) => res.json())
-      .then((data) => {
-        if (active && Array.isArray(data)) {
-          setBlogs(data);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const categories = useMemo(() => {
     const cats = Array.from(new Set(blogs.map((b) => b.category).filter(Boolean)));
@@ -95,10 +78,12 @@ export default function BlogsSection() {
           </div>
         </div>
 
-        {loading ? (
-          <div className="text-center py-5 text-muted">Loading articles...</div>
-        ) : visibleBlogs.length === 0 ? (
-          <div className="text-center py-5 text-muted">No matching articles found.</div>
+        {visibleBlogs.length === 0 ? (
+          <div className="text-center py-5 text-muted">
+            {blogs.length === 0
+              ? 'Scheduled articles will appear automatically on their publish dates.'
+              : 'No matching articles found.'}
+          </div>
         ) : (
           <div className="row g-4">
             {visibleBlogs.map((blog) => (
@@ -114,13 +99,21 @@ export default function BlogsSection() {
                     </h5>
                     <p className="text-secondary small mb-3">{blog.summary}</p>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-primary fw-semibold align-self-start"
-                    onClick={() => setActiveBlog(blog)}
-                  >
-                    Read Full Article →
-                  </button>
+                  <div className="d-flex gap-2 align-items-center">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-primary fw-semibold"
+                      onClick={() => setActiveBlog(blog)}
+                    >
+                      Quick Read
+                    </button>
+                    <Link
+                      to={`/blog/${blog.slug}`}
+                      className="btn btn-sm btn-link text-decoration-none fw-semibold"
+                    >
+                      Full Page →
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}

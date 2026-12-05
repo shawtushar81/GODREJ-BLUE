@@ -11,6 +11,7 @@ import {
   LocationPage,
   ReraPage,
   FaqPage,
+  ContactPage,
 } from './pages/ProjectSectionPages';
 import { BlogListPage, BlogDetailPage } from './pages/BlogPages';
 
@@ -30,6 +31,7 @@ export default function App() {
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/blog" element={<BlogListPage />} />
       <Route path="/blog/:slug" element={<BlogDetailPage />} />
+      <Route path="/contact" element={<ContactPage />} />
       <Route path="/thank-you" element={<ThankYouPage onNavigate={navigate} />} />
       <Route path="/thankyou" element={<ThankYouPage onNavigate={navigate} />} />
       <Route path="/admin" element={<AdminPage onNavigate={navigate} />} />

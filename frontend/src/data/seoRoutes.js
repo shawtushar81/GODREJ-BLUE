@@ -66,6 +66,12 @@ export const SEO_ROUTES = {
       'Guides and articles on Godrej Blue, BL Saha Road, New Alipore, covering unit layouts, location, and WBRERA details.',
     canonical: `${SITE_BASE_URL}/blog`,
   },
+  '/contact': {
+    title: 'Contact Sales Team | Godrej Blue New Alipore',
+    description:
+      'Contact the Godrej Properties sales team for Godrej Blue, BL Saha Road, New Alipore enquiries and site visits.',
+    canonical: `${SITE_BASE_URL}/contact`,
+  },
   '/thank-you': {
     title: 'Enquiry Received | Godrej Blue New Alipore',
     description:
