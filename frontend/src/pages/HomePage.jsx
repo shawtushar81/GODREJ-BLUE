@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import SeoHead from '../components/SeoHead';
 import NavbarAndDrawer from '../components/NavbarAndDrawer';
 import HeroAndOverview from '../components/HeroAndOverview';
 import AmenitiesAndFloorPlans from '../components/AmenitiesAndFloorPlans';
@@ -10,38 +12,21 @@ import BlogsSection from '../components/BlogsSection';
 import FaqAndFooter from '../components/FaqAndFooter';
 import LeadModal from '../components/LeadModal';
 
-const ROUTE_SECTION_MAP = {
-  '/price': 'cost-estimator',
-  '/floor-plans': 'floor-plans',
-  '/location': 'location',
-  '/amenities': 'amenities',
-  '/construction-updates': 'construction-status',
-  '/blogs': 'blogs',
-};
-
-export default function HomePage({ pathname, onNavigate }) {
+export default function HomePage({ onNavigate }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState('enquiry');
+  const navigate = useNavigate();
+  const handleNav = onNavigate || navigate;
 
   const handleOpenModal = (mode = 'enquiry') => {
     setModalMode(mode);
     setModalOpen(true);
   };
 
-  useEffect(() => {
-    const targetId = ROUTE_SECTION_MAP[pathname];
-    if (targetId) {
-      const timer = setTimeout(() => {
-        const el = document.getElementById(targetId);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
-      return () => clearTimeout(timer);
-    }
-  }, [pathname]);
-
   return (
     <div className="min-vh-100 d-flex flex-column bg-white">
-      <NavbarAndDrawer onOpenModal={handleOpenModal} onNavigate={onNavigate} />
+      <SeoHead routeKey="/" />
+      <NavbarAndDrawer onOpenModal={handleOpenModal} onNavigate={handleNav} />
       <main className="flex-grow-1">
         <HeroAndOverview onOpenModal={handleOpenModal} />
         <AmenitiesAndFloorPlans onOpenModal={handleOpenModal} />
@@ -51,12 +36,12 @@ export default function HomePage({ pathname, onNavigate }) {
         <ReraVaultAndTimeline onOpenModal={handleOpenModal} />
         <BlogsSection />
       </main>
-      <FaqAndFooter onOpenModal={handleOpenModal} onNavigate={onNavigate} />
+      <FaqAndFooter onOpenModal={handleOpenModal} onNavigate={handleNav} />
       <LeadModal
         isOpen={modalOpen}
         mode={modalMode}
         onClose={() => setModalOpen(false)}
-        onNavigate={onNavigate}
+        onNavigate={handleNav}
       />
     </div>
   );

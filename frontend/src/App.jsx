@@ -1,37 +1,39 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React from 'react';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import ThankYouPage from './pages/ThankYouPage';
 import AdminPage from './pages/AdminPage';
+import {
+  UnitCategoryPage,
+  FloorPlansPage,
+  PriceAndPaymentPlanPage,
+  AmenitiesPage,
+  LocationPage,
+  ReraPage,
+  FaqPage,
+} from './pages/ProjectSectionPages';
+import { BlogListPage, BlogDetailPage } from './pages/BlogPages';
 
 export default function App() {
-  const [route, setRoute] = useState(() => window.location.pathname || '/');
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const onPopState = () => {
-      setRoute(window.location.pathname || '/');
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  const navigate = useCallback((to) => {
-    window.history.pushState({}, '', to);
-    const nextPath = to.split('?')[0] || '/';
-    setRoute(nextPath);
-    if (!to.includes('?')) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
-
-  const normalized = route.toLowerCase().replace(/\/+$/, '') || '/';
-
-  if (normalized === '/admin' || normalized === '/admin.html') {
-    return <AdminPage onNavigate={navigate} />;
-  }
-
-  if (normalized === '/thankyou' || normalized === '/thankyou.html') {
-    return <ThankYouPage onNavigate={navigate} />;
-  }
-
-  return <HomePage pathname={normalized} onNavigate={navigate} />;
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage onNavigate={navigate} />} />
+      <Route path="/3-bhk" element={<UnitCategoryPage category="3 BHK" routeKey="/3-bhk" />} />
+      <Route path="/4-bhk" element={<UnitCategoryPage category="4 BHK" routeKey="/4-bhk" />} />
+      <Route path="/floor-plans" element={<FloorPlansPage />} />
+      <Route path="/price-and-payment-plan" element={<PriceAndPaymentPlanPage />} />
+      <Route path="/amenities" element={<AmenitiesPage />} />
+      <Route path="/location" element={<LocationPage />} />
+      <Route path="/rera" element={<ReraPage />} />
+      <Route path="/faq" element={<FaqPage />} />
+      <Route path="/blog" element={<BlogListPage />} />
+      <Route path="/blog/:slug" element={<BlogDetailPage />} />
+      <Route path="/thank-you" element={<ThankYouPage onNavigate={navigate} />} />
+      <Route path="/thankyou" element={<ThankYouPage onNavigate={navigate} />} />
+      <Route path="/admin" element={<AdminPage onNavigate={navigate} />} />
+      <Route path="*" element={<HomePage onNavigate={navigate} />} />
+    </Routes>
+  );
 }

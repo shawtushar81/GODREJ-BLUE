@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 
 const NAV_LINKS = [
-  { label: 'Overview', href: '#overview' },
-  { label: 'Amenities', href: '#amenities' },
-  { label: 'Floor Plans', href: '#floor-plans' },
-  { label: 'Cost Estimator', href: '#cost-estimator' },
-  { label: 'Master Plan', href: '#masterplan-svg' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Location', href: '#location' },
-  { label: 'RERA & Vault', href: '#rera-vault' },
-  { label: 'Blogs', href: '#blogs' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Overview', href: '/' },
+  { label: '3 BHK', href: '/3-bhk' },
+  { label: '4 BHK', href: '/4-bhk' },
+  { label: 'Floor Plans', href: '/floor-plans' },
+  { label: 'Payment Plan', href: '/price-and-payment-plan' },
+  { label: 'Amenities', href: '/amenities' },
+  { label: 'Location', href: '/location' },
+  { label: 'RERA', href: '/rera' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'FAQ', href: '/faq' },
 ];
 
 export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
@@ -18,6 +18,12 @@ export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
 
   const handleAnchor = (e, href) => {
     setDrawerOpen(false);
+    if (href.startsWith('/') && onNavigate) {
+      e.preventDefault();
+      onNavigate(href);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const id = href.replace('#', '');
     const el = document.getElementById(id);
     if (el) {

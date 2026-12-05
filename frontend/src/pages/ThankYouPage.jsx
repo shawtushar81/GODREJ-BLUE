@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import SeoHead from '../components/SeoHead';
 
 export default function ThankYouPage({ onNavigate }) {
   const params = new URLSearchParams(window.location.search);
@@ -24,6 +25,7 @@ export default function ThankYouPage({ onNavigate }) {
       className="min-vh-100 d-flex align-items-center justify-content-center p-3"
       style={{ background: 'linear-gradient(135deg, #001538 0%, #0a3b7a 100%)' }}
     >
+      <SeoHead routeKey="/thank-you" />
       <div className="card border-0 shadow-lg rounded-4 p-4 p-md-5 text-center bg-white" style={{ maxWidth: '560px', width: '100%' }}>
         <div
           className="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle text-white"
@@ -31,9 +33,9 @@ export default function ThankYouPage({ onNavigate }) {
         >
           ✓
         </div>
-        <h2 className="fw-bold mb-2" style={{ color: '#001f4d' }}>
+        <h1 className="h2 fw-bold mb-2" style={{ color: '#001f4d' }}>
           Thank You for Your Interest!
-        </h2>
+        </h1>
         <p className="text-secondary mb-3">
           Our Godrej Blue New Alipore project advisor has received your request and will connect with you shortly.
         </p>

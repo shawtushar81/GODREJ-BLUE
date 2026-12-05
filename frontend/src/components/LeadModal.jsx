@@ -113,7 +113,7 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
 
       setSubmitting(false);
       onClose();
-      const target = `/thankyou?sub_id=${encodeURIComponent(subId)}&brochure=${isBrochure ? '1' : '0'}`;
+      const target = `/thank-you?sub_id=${encodeURIComponent(subId)}&brochure=${isBrochure ? '1' : '0'}`;
       if (onNavigate) {
         onNavigate(target);
       } else {
