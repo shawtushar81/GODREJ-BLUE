@@ -1,0 +1,99 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, '../dist');
+const ssrDir = path.resolve(__dirname, '../.ssr');
+const templatePath = path.join(distDir, 'index.html');
+const ssrEntryUrl = pathToFileURL(path.join(ssrDir, 'entry-server.mjs')).href;
+const fallbackEntryUrl = pathToFileURL(path.join(ssrDir, 'entry-server.js')).href;
+
+const PRERENDER_ROUTES = [
+  '/',
+  '/3-bhk',
+  '/4-bhk',
+  '/floor-plans',
+  '/price-and-payment-plan',
+  '/amenities',
+  '/location',
+  '/rera',
+  '/faq',
+  '/blog',
+  '/thank-you',
+];
+
+function escapeAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+}
+
+async function run() {
+  if (!fs.existsSync(templatePath)) {
+    throw new Error(`Missing built template at ${templatePath}`);
+  }
+  const template = fs.readFileSync(templatePath, 'utf8');
+
+  let mod;
+  if (fs.existsSync(path.join(ssrDir, 'entry-server.mjs'))) {
+    mod = await import(ssrEntryUrl);
+  } else {
+    mod = await import(fallbackEntryUrl);
+  }
+
+  const { SEO_ROUTES, SITE_BASE_URL, renderRoute } = mod;
+
+  for (const route of PRERENDER_ROUTES) {
+    const appHtml = renderRoute(route);
+    const seo = SEO_ROUTES[route] || SEO_ROUTES['/'];
+    const canonical = seo.canonical || `${SITE_BASE_URL}${route}`;
+
+    let html = template.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttr(seo.title)}</title>`);
+
+    if (/<meta\s+name="description"/i.test(html)) {
+      html = html.replace(
+        /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="description" content="${escapeAttr(seo.description)}" />`
+      );
+    } else {
+      html = html.replace(
+        '</head>',
+        `  <meta name="description" content="${escapeAttr(seo.description)}" />\n</head>`
+      );
+    }
+
+    if (/<link\s+rel="canonical"/i.test(html)) {
+      html = html.replace(
+        /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+        `<link rel="canonical" href="${escapeAttr(canonical)}" />`
+      );
+    } else {
+      html = html.replace(
+        '</head>',
+        `  <link rel="canonical" href="${escapeAttr(canonical)}" />\n</head>`
+      );
+    }
+
+    const outPath =
+      route === '/'
+        ? path.join(distDir, 'index.html')
+        : path.join(distDir, route.replace(/^\//, ''), 'index.html');
+
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, html, 'utf8');
+
+    const hasH1 = /<h1[\s>]/i.test(appHtml);
+    const hasRera = appHtml.includes('WBRERA/P/KOL/2024/002211');
+    if (!hasH1 || !hasRera) {
+      throw new Error(`Pre-render verification failed for ${route}: hasH1=${hasH1}, hasRera=${hasRera}`);
+    }
+    console.log(`✅ Pre-rendered ${route} -> ${path.relative(distDir, outPath)} (H1: ${hasH1}, RERA: ${hasRera})`);
+  }
+
+  fs.rmSync(ssrDir, { recursive: true, force: true });
+}
+
+run().catch((err) => {
+  console.error('❌ Pre-render failed:', err);
+  process.exit(1);
+});

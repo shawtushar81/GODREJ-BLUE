@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import SeoHead from '../components/SeoHead';
 
 export default function ThankYouPage({ onNavigate }) {
-  const params = new URLSearchParams(window.location.search);
+  const search = typeof window !== 'undefined' ? window.location.search : '';
+  const params = new URLSearchParams(search);
   const subId = params.get('sub_id') || 'CONFIRMED';
   const wantsBrochure = params.get('brochure') === '1';
 
@@ -41,8 +42,11 @@ export default function ThankYouPage({ onNavigate }) {
         </p>
 
         <div className="p-3 rounded-3 bg-light border mb-4 small">
-          <span className="text-muted">Reference ID: </span>
-          <strong className="text-dark">{subId}</strong>
+          <div>
+            <span className="text-muted">Reference ID: </span>
+            <strong className="text-dark">{subId}</strong>
+          </div>
+          <div className="text-muted mt-1">WBRERA/P/KOL/2024/002211</div>
         </div>
 
         <div className="d-grid gap-2">
