@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+Disallow: /thank-you
 
-Sitemap: /sitemap.xml
+Sitemap: https://godrejblue.co/sitemap.xml

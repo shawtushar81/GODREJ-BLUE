@@ -1,38 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>/</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://godrejblue.co/</loc>
+    <lastmod>2026-12-05</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>/price</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>/floor-plans</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>/location</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://godrejblue.co/3-bhk</loc>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/amenities</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://godrejblue.co/4-bhk</loc>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/construction-updates</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://godrejblue.co/floor-plans</loc>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>/blogs</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://godrejblue.co/price-and-payment-plan</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://godrejblue.co/amenities</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://godrejblue.co/location</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://godrejblue.co/rera</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://godrejblue.co/faq</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://godrejblue.co/blog</loc>
+    <lastmod>2026-12-05</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>
