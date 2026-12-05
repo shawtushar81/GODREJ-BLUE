@@ -1,25 +1,13 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import SeoHead from '../components/SeoHead';
+import projectData from '../data/project.json';
 
 export default function ThankYouPage({ onNavigate }) {
   const search = typeof window !== 'undefined' ? window.location.search : '';
   const params = new URLSearchParams(search);
   const subId = params.get('sub_id') || 'CONFIRMED';
   const wantsBrochure = params.get('brochure') === '1';
-
-  useEffect(() => {
-    if (wantsBrochure) {
-      const timer = setTimeout(() => {
-        const link = document.createElement('a');
-        link.href = '/landing_page/assets/godrej_blue_brochure.pdf';
-        link.download = 'Godrej-Blue-New-Alipore-Brochure.pdf';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }, 800);
-      return () => clearTimeout(timer);
-    }
-  }, [wantsBrochure]);
+  const brochureUrl = projectData.meta?.stage_0_authorization?.brochure_url || null;
 
   return (
     <div
@@ -38,7 +26,7 @@ export default function ThankYouPage({ onNavigate }) {
           Thank You for Your Interest!
         </h1>
         <p className="text-secondary mb-3">
-          Our Godrej Blue New Alipore project advisor has received your request and will connect with you shortly.
+          Your enquiry has been shared with the <strong>Godrej Properties sales team</strong>, who will connect with you shortly.
         </p>
 
         <div className="p-3 rounded-3 bg-light border mb-4 small">
@@ -46,18 +34,25 @@ export default function ThankYouPage({ onNavigate }) {
             <span className="text-muted">Reference ID: </span>
             <strong className="text-dark">{subId}</strong>
           </div>
-          <div className="text-muted mt-1">WBRERA/P/KOL/2024/002211</div>
+          <div className="text-muted mt-1">{projectData.project.rera.registration_number}</div>
         </div>
 
         <div className="d-grid gap-2">
-          <a
-            href="/landing_page/assets/godrej_blue_brochure.pdf"
-            download="Godrej-Blue-New-Alipore-Brochure.pdf"
-            className="btn text-white fw-semibold py-2"
-            style={{ backgroundColor: '#7a1c38' }}
-          >
-            Download Brochure (PDF)
-          </a>
+          {wantsBrochure && brochureUrl ? (
+            <a
+              href={brochureUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn text-white fw-semibold py-2"
+              style={{ backgroundColor: '#7a1c38' }}
+            >
+              View Brochure (Supplied by Godrej Properties)
+            </a>
+          ) : wantsBrochure ? (
+            <div className="alert alert-info small mb-2">
+              Brochure link to be confirmed by Godrej Properties. The Godrej Properties sales team will share it with you directly.
+            </div>
+          ) : null}
           <button
             type="button"
             className="btn btn-outline-primary fw-semibold py-2"

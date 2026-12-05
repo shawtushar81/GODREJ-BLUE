@@ -410,6 +410,8 @@ app.post('/api/enquiry', async (req, res) => {
         body.whatsapp_check === true ||
         fd.optIn === 'Yes' ||
         body.optIn === 'Yes',
+      dpdpConsent: body.dpdpConsent === true,
+      leadRecipient: 'Godrej Properties sales team',
       campaignId: body.addCode || body.Campaign_ID || fd.property?.addCode || '95458',
       projId: body.projCode || body.projid || fd.property?.projCode || 'a1lId000000TNMwIAO',
       gclid: body.gclid || fd.googleGCLID || '',

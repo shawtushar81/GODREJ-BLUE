@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { apiUrl } from '../config/api';
 
+const LEAD_RECIPIENT = 'Godrej Properties sales team';
+
 const COUNTRY_OPTIONS = [
   { code: '+91', label: 'India (+91)', country: 'India' },
   { code: '+971', label: 'UAE (+971)', country: 'United Arab Emirates' },
@@ -22,7 +24,8 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
   const [lastName, setLastName] = useState('');
   const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
-  const [whatsappConsent, setWhatsappConsent] = useState(true);
+  // DPDP Act 2023: Affirmative, opt-in consent must not be pre-checked (flagged for legal review)
+  const [dpdpConsent, setDpdpConsent] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const requestIdRef = useRef(createRequestId());
@@ -56,6 +59,10 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
       setError('Please enter a valid mobile number (7-15 digits).');
       return;
     }
+    if (!dpdpConsent) {
+      setError('Please provide your consent to submit your enquiry.');
+      return;
+    }
 
     setSubmitting(true);
 
@@ -75,7 +82,9 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
       actionType: isBrochure ? 'brochure' : 'enquiry',
       downloadBrochure: isBrochure,
       download_file_type: isBrochure ? 'brochure' : 'enquiry',
-      whatsappConsent,
+      whatsappConsent: dpdpConsent,
+      dpdpConsent: dpdpConsent,
+      leadRecipient: LEAD_RECIPIENT,
       projCode: 'GODREJ_BLUE_KOL',
       addCode: 'REACT_WEB',
       landingPageURL: window.location.href,
@@ -145,7 +154,7 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
             >
               <div>
                 <h5 className="modal-title fw-bold mb-1">
-                  {isBrochure ? 'Download Brochure' : 'Enquire Now — Godrej Blue'}
+                  {isBrochure ? 'Request Brochure' : 'Enquire Now — Godrej Blue'}
                 </h5>
                 <small style={{ color: '#dbeafe' }}>
                   BL Saha Road, New Alipore, Kolkata | 3 &amp; 4 BHK Residences
@@ -222,18 +231,30 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                   </div>
                 </div>
 
-                <div className="form-check mb-2">
+                <div className="form-check mb-3">
                   <input
                     className="form-check-input"
                     type="checkbox"
-                    id="whatsappConsentCheck"
-                    checked={whatsappConsent}
-                    onChange={(e) => setWhatsappConsent(e.target.checked)}
+                    id="dpdpConsentCheck"
+                    checked={dpdpConsent}
+                    onChange={(e) => setDpdpConsent(e.target.checked)}
                     disabled={submitting}
+                    required
                   />
-                  <label className="form-check-label small text-muted" htmlFor="whatsappConsentCheck">
-                    I authorize Godrej Blue &amp; representatives to contact me via Call, SMS, Email, or WhatsApp.
+                  <label className="form-check-label small text-dark" htmlFor="dpdpConsentCheck">
+                    I consent to my name and mobile number being shared with the{' '}
+                    <strong>{LEAD_RECIPIENT}</strong> for responding to my enquiry about Godrej Blue via Call, SMS, or WhatsApp. *
                   </label>
+                </div>
+
+                {/* DPDP Act 2023 Privacy Notice — flagged for legal review */}
+                <div className="p-2 rounded bg-light border small text-muted" style={{ fontSize: '0.75rem', lineHeight: 1.45 }}>
+                  <strong>Privacy Notice (DPDP Act, 2023 — Draft for Legal Review):</strong>{' '}
+                  Data Fiduciary: Website Operator acting for the <strong>{LEAD_RECIPIENT}</strong>. Purpose:
+                  Responding to your property enquiry, sharing project updates, and preventing duplicate/automated
+                  submissions (IP address and browser user-agent are logged for security). You may withdraw consent or
+                  request erasure at any time by contacting the{' '}
+                  <strong>{LEAD_RECIPIENT}</strong> (Contact address: To be confirmed by Godrej Properties).
                 </div>
               </div>
 
@@ -247,7 +268,7 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                   {submitting
                     ? 'Submitting...'
                     : isBrochure
-                    ? 'Submit & Download Brochure'
+                    ? 'Submit Brochure Request'
                     : 'Request Call Back'}
                 </button>
               </div>
