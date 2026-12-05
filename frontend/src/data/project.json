@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "source_document": "frontend/public/landing_page/assets/godrej_blue_brochure.pdf",
+    "rera_portal": "https://rera.wb.gov.in",
+    "stage_0_authorization": {
+      "authorization_reference": null,
+      "authorization_date": null,
+      "permitted_domain": null,
+      "permitted_name_logo_brochure": null,
+      "sales_contact": null,
+      "status": "to_be_confirmed"
+    }
+  },
+  "project": {
+    "name": "Godrej Blue",
+    "tagline": "The House of Calm Waters",
+    "developer": "Godrej Properties Limited",
+    "official_developer_website": "https://www.godrejproperties.com",
+    "location": "BL Saha Road, New Alipore, Kolkata",
+    "rera": {
+      "registration_number": "WBRERA/P/KOL/2024/002211",
+      "portal_url": "https://rera.wb.gov.in",
+      "source_page": 1,
+      "additional_source_pages": [38]
+    },
+    "facts": {
+      "towers": {
+        "value": 7,
+        "source_page": 16,
+        "notes": "Master layout plan (page 16) shows 7 residential towers."
+      },
+      "pond_area_acres": {
+        "value": 0.8,
+        "label": "0.8-acre natural pond",
+        "source_page": 16,
+        "notes": "Central pond highlighted in master layout plan (page 16) and pondside pages (pages 18, 23)."
+      },
+      "podium_amenities_area": {
+        "value": "About 2 acres",
+        "source_page": 16,
+        "notes": "Elevated podium amenities spread across ~2 acres on master layout plan (page 16)."
+      },
+      "clubhouse_area": {
+        "name": "The Club by the Calm Waters",
+        "sqft": 18000,
+        "sqm_min": 1650,
+        "label": "1650+ sq. m. (18,000 sq. ft.)",
+        "source_page": 18
+      }
+    },
+    "price": {
+      "value": null,
+      "status": "to_be_confirmed",
+      "notes": "Confirmed price list pending from Godrej Properties (Stage 0)."
+    },
+    "possession_date": {
+      "value": null,
+      "status": "to_be_confirmed",
+      "notes": "Confirmed possession date pending from Godrej Properties (Stage 0)."
+    }
+  },
+  "units": [
+    {
+      "typology": "3 BHK - R",
+      "category": "3 BHK",
+      "rera_net_carpet_area_sqft": 901.27,
+      "rera_net_carpet_area_sqm": 83.73,
+      "balcony_utility_area_sqft": 116.47,
+      "balcony_utility_area_sqm": 10.82,
+      "total_rera_area_sqft": 1019.24,
+      "total_rera_area_sqm": 94.69,
+      "super_built_up_area_sqft": 1509.81,
+      "super_built_up_area_sqm": 140.24,
+      "source_page": 29
+    },
+    {
+      "typology": "3 BHK - L",
+      "category": "3 BHK",
+      "rera_net_carpet_area_sqft": 1080.17,
+      "rera_net_carpet_area_sqm": 100.35,
+      "balcony_utility_area_sqft": 124.86,
+      "balcony_utility_area_sqm": 11.6,
+      "triple_height_balcony_area_sqft": {
+        "min": 58.55,
+        "max": 64.15
+      },
+      "total_rera_area_sqft": {
+        "min": 1263.57,
+        "max": 1269.17
+      },
+      "total_rera_area_sqm": {
+        "min": 117.39,
+        "max": 117.91
+      },
+      "super_built_up_area_sqft": {
+        "min": 1870.19,
+        "max": 1878.75
+      },
+      "super_built_up_area_sqm": {
+        "min": 173.75,
+        "max": 174.54
+      },
+      "variants": [
+        {
+          "variant": "A",
+          "floors": "3,6,9,12,15,18",
+          "total_rera_area_sqft": 1269.17,
+          "super_built_up_area_sqft": 1878.75
+        },
+        {
+          "variant": "B",
+          "floors": "4,7,10,13,16,19",
+          "total_rera_area_sqft": 1266.26,
+          "super_built_up_area_sqft": 1873.43
+        },
+        {
+          "variant": "C",
+          "floors": "5,8,11,14,17,20",
+          "total_rera_area_sqft": 1263.57,
+          "super_built_up_area_sqft": 1870.19
+        }
+      ],
+      "source_page": 30
+    },
+    {
+      "typology": "3 BHK - XL",
+      "category": "3 BHK",
+      "rera_net_carpet_area_sqft": 1193.08,
+      "rera_net_carpet_area_sqm": 110.84,
+      "balcony_utility_area_sqft": {
+        "min": 90.96,
+        "max": 148.11
+      },
+      "triple_height_balcony_area_sqft": {
+        "min": 62.32,
+        "max": 119.05
+      },
+      "total_rera_area_sqft": {
+        "min": 1403.09,
+        "max": 1405.46
+      },
+      "total_rera_area_sqm": {
+        "min": 130.35,
+        "max": 130.57
+      },
+      "super_built_up_area_sqft": {
+        "min": 2082.7,
+        "max": 2088.33
+      },
+      "super_built_up_area_sqm": {
+        "min": 193.49,
+        "max": 194.01
+      },
+      "variants": [
+        {
+          "variant": "A",
+          "floors": "3,6,9,12,15,18",
+          "total_rera_area_sqft": 1403.52,
+          "super_built_up_area_sqft": 2085.26
+        },
+        {
+          "variant": "B",
+          "floors": "4,7,10,13,16,19",
+          "total_rera_area_sqft": 1403.09,
+          "super_built_up_area_sqft": 2082.7
+        },
+        {
+          "variant": "C",
+          "floors": "5,8,11,14,17,20",
+          "total_rera_area_sqft": 1405.46,
+          "super_built_up_area_sqft": 2088.33
+        }
+      ],
+      "source_page": 31
+    },
+    {
+      "typology": "4 BHK - L",
+      "category": "4 BHK",
+      "rera_net_carpet_area_sqft": 1526.34,
+      "rera_net_carpet_area_sqm": 141.8,
+      "balcony_utility_area_sqft": {
+        "min": 72.98,
+        "max": 119.05
+      },
+      "triple_height_balcony_area_sqft": {
+        "min": 58.77,
+        "max": 112.16
+      },
+      "total_rera_area_sqft": {
+        "min": 1704.16,
+        "max": 1711.48
+      },
+      "total_rera_area_sqm": {
+        "min": 158.32,
+        "max": 159.0
+      },
+      "super_built_up_area_sqft": {
+        "min": 2514.09,
+        "max": 2522.82
+      },
+      "super_built_up_area_sqm": {
+        "min": 233.56,
+        "max": 234.38
+      },
+      "variants": [
+        {
+          "variant": "A",
+          "floors": "3,6,9,12,15,18",
+          "total_rera_area_sqft": 1711.48,
+          "super_built_up_area_sqft": 2522.82
+        },
+        {
+          "variant": "B",
+          "floors": "4,7,10,13,16,19",
+          "total_rera_area_sqft": 1705.77,
+          "super_built_up_area_sqft": 2514.09
+        },
+        {
+          "variant": "C",
+          "floors": "5,8,11,14,17,20",
+          "total_rera_area_sqft": 1704.16,
+          "super_built_up_area_sqft": 2517.98
+        }
+      ],
+      "source_page": 32,
+      "notes": "Discrepancy flagged: The unit plan on page 32 lists 4 BHK-L Super Built-Up Area as 2,514.09–2,522.82 sq ft (Total RERA Area 1,704.16–1,711.48 sq ft), whereas the summary table on page 34 lists 2,476 sq ft (Total RERA Area 1,659 sq ft). Using the page 32 unit plan figures."
+    },
+    {
+      "typology": "4 BHK - XL",
+      "category": "4 BHK",
+      "rera_net_carpet_area_sqft": 1729.34,
+      "rera_net_carpet_area_sqm": 160.66,
+      "balcony_utility_area_sqft": 135.3,
+      "balcony_utility_area_sqm": 12.57,
+      "triple_height_balcony_area_sqft": {
+        "min": 61.03,
+        "max": 65.45
+      },
+      "total_rera_area_sqft": {
+        "min": 1918.25,
+        "max": 1929.99
+      },
+      "total_rera_area_sqm": {
+        "min": 178.89,
+        "max": 179.3
+      },
+      "super_built_up_area_sqft": {
+        "min": 2859.62,
+        "max": 2862.69
+      },
+      "super_built_up_area_sqm": {
+        "min": 265.67,
+        "max": 265.95
+      },
+      "variants": [
+        {
+          "variant": "A",
+          "floors": "3,6,9,12,15,18",
+          "total_rera_area_sqft": 1918.25,
+          "super_built_up_area_sqft": 2862.69
+        },
+        {
+          "variant": "B",
+          "floors": "4,7,10,13,16,19",
+          "total_rera_area_sqft": 1929.99,
+          "super_built_up_area_sqft": 2859.62
+        },
+        {
+          "variant": "C",
+          "floors": "5,8,11,14,17,20",
+          "total_rera_area_sqft": 1925.57,
+          "super_built_up_area_sqft": 2859.78
+        }
+      ],
+      "includes_servant_room": true,
+      "source_page": 33
+    }
+  ],
+  "payment_plan": {
+    "total_percent": 100,
+    "source_page": 35,
+    "milestones": [
+      { "step": 1, "milestone": "Booking Amount", "due_percent": 6.0, "source_page": 35 },
+      { "step": 2, "milestone": "Within 30 Days of Booking", "due_percent": 3.9, "source_page": 35 },
+      { "step": 3, "milestone": "Upon Execution of Registration", "due_percent": 10.1, "source_page": 35 },
+      { "step": 4, "milestone": "On Commencement of Piling", "due_percent": 5.0, "source_page": 35 },
+      { "step": 5, "milestone": "On Completion of Piling", "due_percent": 5.0, "source_page": 35 },
+      { "step": 6, "milestone": "On Completion of Foundation", "due_percent": 7.5, "source_page": 35 },
+      { "step": 7, "milestone": "On Completion of 3rd Floor Slab", "due_percent": 7.5, "source_page": 35 },
+      { "step": 8, "milestone": "On Completion of 6th Floor Slab", "due_percent": 5.0, "source_page": 35 },
+      { "step": 9, "milestone": "On Completion of 9th Floor Slab", "due_percent": 5.0, "source_page": 35 },
+      { "step": 10, "milestone": "On Completion of 12th Floor Slab", "due_percent": 5.0, "source_page": 35 },
+      { "step": 11, "milestone": "On Completion of 15th Floor Slab", "due_percent": 5.0, "source_page": 35 },
+      { "step": 12, "milestone": "On Completion of Top Floor Slab", "due_percent": 5.0, "source_page": 35 },
+      { "step": 13, "milestone": "On Completion of Internal Blockwork of the Unit", "due_percent": 10.0, "source_page": 35 },
+      { "step": 14, "milestone": "On Completion of Internal Flooring of the Unit", "due_percent": 10.0, "source_page": 35 },
+      { "step": 15, "milestone": "On Application of OC", "due_percent": 5.0, "source_page": 35 },
+      { "step": 16, "milestone": "On Notice of Possession", "due_percent": 5.0, "source_page": 35 }
+    ]
+  },
+  "amenities": {
+    "play_area": {
+      "source_page": 16,
+      "items": [
+        { "name": "Box Cricket Pitch", "source_page": 26 },
+        { "name": "Mini Basketball Zone", "source_page": 26 },
+        { "name": "Paddle Tennis Court", "source_page": 26 },
+        { "name": "Outdoor Gym", "source_page": 26 },
+        { "name": "Kids' Play Zone", "source_page": 16 },
+        { "name": "Multipurpose Lawn", "source_page": 16 }
+      ]
+    },
+    "sitting_and_social": {
+      "source_page": 16,
+      "items": [
+        { "name": "Amphitheatre", "source_page": 27 },
+        { "name": "Senior Citizen Zone", "source_page": 27 },
+        { "name": "Adda Zone", "source_page": 16 },
+        { "name": "Seating Plaza", "source_page": 16 }
+      ]
+    },
+    "swimming_pool": {
+      "source_page": 25,
+      "items": [
+        { "name": "Infinity Edge Swimming Pool", "source_page": 25 },
+        { "name": "Kids' Pool", "source_page": 25 },
+        { "name": "Indoor Pool: Temperature Controlled", "source_page": 25 },
+        { "name": "Jacuzzi by the Pool", "source_page": 25 },
+        { "name": "Wet Loungers", "source_page": 16 }
+      ]
+    },
+    "pondside": {
+      "source_page": 23,
+      "items": [
+        { "name": "Pondside Decks", "source_page": 23 },
+        { "name": "Machaan", "source_page": 23 },
+        { "name": "Jogging Track", "source_page": 23 },
+        { "name": "Boardwalk", "source_page": 23 }
+      ]
+    },
+    "clubhouse": {
+      "name": "The Club by the Calm Waters",
+      "area_sqft": 18000,
+      "source_page": 18,
+      "items": [
+        { "name": "Café", "source_page": 19 },
+        { "name": "Lounge", "source_page": 19 },
+        { "name": "Banquet / Function Hall", "source_page": 19 },
+        { "name": "Kitty Party Room", "source_page": 19 },
+        { "name": "Guest Suites", "source_page": 19 },
+        { "name": "Mini Theatre", "source_page": 19 },
+        { "name": "Pool", "source_page": 20 },
+        { "name": "Air Hockey", "source_page": 20 },
+        { "name": "Table Tennis", "source_page": 20 },
+        { "name": "Carrom", "source_page": 20 },
+        { "name": "Card Room", "source_page": 20 },
+        { "name": "Gymnasium", "source_page": 21 },
+        { "name": "Zumba Room", "source_page": 21 },
+        { "name": "Steam Room", "source_page": 21 },
+        { "name": "Squash Court", "source_page": 21 },
+        { "name": "Badminton Court", "source_page": 21 },
+        { "name": "BBQ Deck", "source_page": 22 },
+        { "name": "Star Gazing Area", "source_page": 22 }
+      ]
+    }
+  },
+  "distances": {
+    "disclaimer": "All distances are approximate and as per Google Maps.",
+    "source_page": 11,
+    "items": [
+      { "landmark": "The Tollygunge Club", "distance_km": 0.6, "category": "Clubs & Leisure", "source_page": 11 },
+      { "landmark": "NSHM Knowledge Campus", "distance_km": 0.7, "category": "Education", "source_page": 11 },
+      { "landmark": "RSV Hospital", "distance_km": 0.7, "category": "Hospitals", "source_page": 11 },
+      { "landmark": "MR Bangur Hospital", "distance_km": 1.0, "category": "Hospitals", "source_page": 11 },
+      { "landmark": "National Public School", "distance_km": 1.2, "category": "Education", "source_page": 11 },
+      { "landmark": "Rabindra Sarobar Metro", "distance_km": 1.3, "category": "Connectivity", "source_page": 11 },
+      { "landmark": "Tollygunge Metro", "distance_km": 1.3, "category": "Connectivity", "source_page": 11 },
+      { "landmark": "Royal Calcutta Golf Club", "distance_km": 1.6, "category": "Clubs & Leisure", "source_page": 11 },
+      { "landmark": "BP Poddar Hospital", "distance_km": 1.7, "category": "Hospitals", "source_page": 11 },
+      { "landmark": "South City Mall", "distance_km": 2.5, "category": "Malls & Retail", "source_page": 11 },
+      { "landmark": "Rabindra Sarobar Lake", "distance_km": 3.0, "category": "Clubs & Leisure", "source_page": 11 },
+      { "landmark": "Alipore Museum", "distance_km": 3.0, "category": "Landmarks", "source_page": 11 },
+      { "landmark": "Jadavpur University", "distance_km": 3.6, "category": "Education", "source_page": 11 },
+      { "landmark": "La Martiniere School", "distance_km": 5.0, "category": "Education", "source_page": 11 },
+      { "landmark": "South Point High School", "distance_km": 5.2, "category": "Education", "source_page": 11 },
+      { "landmark": "Victoria Memorial", "distance_km": 5.5, "category": "Landmarks", "source_page": 11 },
+      { "landmark": "Central Library", "distance_km": 5.7, "category": "Landmarks", "source_page": 11 },
+      { "landmark": "Birla High School", "distance_km": 6.2, "category": "Education", "source_page": 11 },
+      { "landmark": "Quest Mall", "distance_km": 6.6, "category": "Malls & Retail", "source_page": 11 },
+      { "landmark": "Hastings Race Course", "distance_km": 7.0, "category": "Landmarks", "source_page": 11 },
+      { "landmark": "Indian Museum", "distance_km": 8.1, "category": "Landmarks", "source_page": 11 },
+      { "landmark": "Eden Gardens", "distance_km": 8.2, "category": "Landmarks", "source_page": 11 },
+      { "landmark": "Howrah Station", "distance_km": 12.3, "category": "Connectivity", "source_page": 11 },
+      { "landmark": "Kolkata International Airport", "distance_km": 26.0, "category": "Connectivity", "source_page": 11 }
+    ]
+  },
+  "specifications": {
+    "source_page": 36,
+    "structure": {
+      "detail": "RCC Frame Structure with RCC wall and Blockwork",
+      "source_page": 36
+    },
+    "flooring": {
+      "living_dining": "Imported Marble",
+      "master_bedroom": "Laminated Wooden Flooring",
+      "other_bedrooms": "Imported Marble",
+      "toilets_floor": "Anti-Skid Vitrified Tiles",
+      "toilets_dado": "Vitrified Tiles",
+      "kitchen_floor": "Vitrified Tiles",
+      "kitchen_dado": "Vitrified Tiles",
+      "utility": "Anti-Skid Vitrified Tiles",
+      "balconies": "Anti-Skid Vitrified Tiles",
+      "source_page": 36
+    },
+    "doors": {
+      "main_door": "Prehung door/Modular door",
+      "internal_door": "Prehung door/Modular door",
+      "toilet_door": "Prehung door/Modular door",
+      "source_page": 36
+    },
+    "wall_and_ceiling_finish": {
+      "detail": "Putty with Primer",
+      "source_page": 36
+    },
+    "painting": {
+      "external_towers": "Exterior Texture Paint",
+      "parking_area": "White Wash/Cement Based Paint",
+      "source_page": 36
+    },
+    "railing": {
+      "living_room_balcony": "Glass Railing",
+      "utility_and_staircase": "Utility - Glass Railing, Staircase - MS Railing",
+      "source_page": 36
+    },
+    "windows": {
+      "all_windows": "Double Glazed Windows with UPVC Frame",
+      "source_page": 36
+    },
+    "mep": {
+      "ac_points_provision": "All Bed Room + Living room",
+      "lift": "Automatic Lift",
+      "video_door_phone": "Video Door phone for individual flat",
+      "source_page": 36
+    },
+    "sanitary_fittings_and_fixtures": {
+      "kitchen_and_utility": "Single bowl stainless steel kitchen sink and one sink cock. Angular Stop Cock at Utility",
+      "kitchen_counter": "Quartz/Granite equivalent counter top",
+      "toilet": "Wall hung WC, Health Faucet, Angular Stop Cock, Concealed Cistern",
+      "source_page": 36
+    }
+  }
+}

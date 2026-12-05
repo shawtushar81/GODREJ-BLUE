@@ -1,17 +1,13 @@
 import React from 'react';
 
 const RERA_DOCS = [
-  { title: 'WBRERA Registration Certificate', code: 'WBRERA/P/KOL/2024/002211', status: 'Verified Active' },
-  { title: 'Approved Building & Master Layout Plan', code: 'KMC Sanctioned', status: 'Available on Request' },
-  { title: 'Official E-Brochure & Specifications', code: 'PDF (2026 Edition)', status: 'Instant Download' },
-  { title: 'Legal Title & Encumbrance Summary', code: 'Due Diligence Pack', status: 'Available on Request' },
+  { title: 'WBRERA Registration', code: 'WBRERA/P/KOL/2024/002211', status: 'Registered (rera.wb.gov.in)' },
+  { title: 'Project Brochure & Specifications', code: 'Reference Brochure', status: 'To be confirmed by Godrej Properties' },
 ];
 
 const TIMELINE_MILESTONES = [
-  { phase: 'Phase 1: Land & WBRERA Approval', period: 'Q4 2024', status: 'Completed', progress: 100 },
-  { phase: 'Phase 2: Excavation & Piling (T1–T7)', period: '2025 – 2026', status: 'In Progress', progress: 65 },
-  { phase: 'Phase 3: Superstructure & Podium Deck', period: '2026 – 2027', status: 'Upcoming', progress: 20 },
-  { phase: 'Phase 4: Clubhouse, Pondside & Handover', period: '2028 – Q3 2029', status: 'Scheduled', progress: 0 },
+  { phase: 'WBRERA Registration', period: 'WBRERA/P/KOL/2024/002211', status: 'Verify on rera.wb.gov.in' },
+  { phase: 'Construction & Possession Schedule', period: 'To be confirmed', status: 'To be confirmed by Godrej Properties' },
 ];
 
 export default function ReraVaultAndTimeline({ onOpenModal }) {
@@ -90,25 +86,15 @@ export default function ReraVaultAndTimeline({ onOpenModal }) {
             </h2>
           </div>
 
-          <div className="row g-3">
+          <div className="row g-3 justify-content-center">
             {TIMELINE_MILESTONES.map((m) => (
-              <div className="col-md-6 col-lg-3" key={m.phase}>
+              <div className="col-md-6" key={m.phase}>
                 <div className="card h-100 border-0 shadow-sm rounded-4 p-4" style={{ backgroundColor: '#f8fafc' }}>
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span className="badge bg-primary">{m.period}</span>
                     <span className="small fw-semibold text-muted">{m.status}</span>
                   </div>
-                  <h6 className="fw-bold mb-3" style={{ color: '#001f4d' }}>{m.phase}</h6>
-                  <div className="progress" style={{ height: '8px' }}>
-                    <div
-                      className="progress-bar"
-                      role="progressbar"
-                      style={{ width: `${m.progress}%`, backgroundColor: '#002e6e' }}
-                      aria-valuenow={m.progress}
-                      aria-valuemin="0"
-                      aria-valuemax="100"
-                    />
-                  </div>
+                  <h6 className="fw-bold mb-0" style={{ color: '#001f4d' }}>{m.phase}</h6>
                 </div>
               </div>
             ))}

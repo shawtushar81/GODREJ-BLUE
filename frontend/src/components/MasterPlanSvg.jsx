@@ -18,7 +18,7 @@ export default function MasterPlanSvg({ onOpenModal }) {
       <div className="container py-lg-3">
         <div className="text-center mb-4">
           <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
-            Interactive 7.44-Acre Site Plan
+            Master Layout Plan (7 Towers)
           </span>
           <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
             Explore Towers T1–T7 &amp; Central Pond
@@ -29,7 +29,7 @@ export default function MasterPlanSvg({ onOpenModal }) {
         <div className="row g-4 align-items-center">
           <div className="col-lg-7">
             <div className="p-3 rounded-4 border shadow-sm" style={{ backgroundColor: '#f8fafc' }}>
-              <svg viewBox="0 0 520 320" className="w-100 h-auto" role="img" aria-label="Godrej Blue 7.44 Acre Master Plan">
+              <svg viewBox="0 0 520 320" className="w-100 h-auto" role="img" aria-label="Godrej Blue Master Plan">
                 <rect x="10" y="10" width="500" height="300" rx="18" fill="#e6f4ea" stroke="#94a3b8" strokeWidth="2" />
                 {/* Podium Greens */}
                 <rect x="45" y="105" width="430" height="110" rx="16" fill="#d1fae5" stroke="#10b981" strokeDasharray="4 4" />
@@ -48,7 +48,7 @@ export default function MasterPlanSvg({ onOpenModal }) {
                   CLUBHOUSE
                 </text>
                 <text x="78" y="170" textAnchor="middle" fill="#fde68a" fontSize="8">
-                  35,000+ Sq.Ft.
+                  18,000 Sq.Ft.
                 </text>
 
                 {/* Towers T1-T7 */}
@@ -102,7 +102,7 @@ export default function MasterPlanSvg({ onOpenModal }) {
                 <strong>Primary Orientation:</strong> {selectedTower.view}
               </p>
               <div className="p-3 rounded-3 bg-light small text-muted mb-4">
-                Vehicle-free podium level connectivity with direct elevator access to landscaped greens and the 35,000+ sq.ft. Clubhouse.
+                Podium level connectivity (~2 acres) with access to landscaped greens and the 18,000 sq.ft. Clubhouse.
               </div>
               <button
                 type="button"

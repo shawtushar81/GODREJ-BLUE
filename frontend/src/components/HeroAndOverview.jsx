@@ -33,8 +33,8 @@ export default function HeroAndOverview({ onOpenModal }) {
                 GODREJ BLUE — The Essence of Expansive Living
               </h1>
               <p className="mb-0" style={{ color: '#dbeafe', fontSize: '1.05rem' }}>
-                Luxurious 3 &amp; 4 Bed Residences across 7.44 Acres of serene pondside &amp; podium greens in South Kolkata.
-                Starting at <strong className="text-white">₹ 2.6 Cr Onwards**</strong>.
+                3 &amp; 4 BHK Residences across 7 Towers with a 0.8-acre natural pond and ~2 acres of podium amenities.
+                Pricing: <strong className="text-white">To be confirmed by Godrej Properties</strong>.
               </p>
             </div>
             <div className="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
@@ -74,7 +74,7 @@ export default function HeroAndOverview({ onOpenModal }) {
                   className="position-absolute bottom-0 start-0 m-3 px-3 py-2 rounded-3 text-white"
                   style={{ backgroundColor: 'rgba(0, 31, 77, 0.9)' }}
                 >
-                  <div className="small fw-semibold">7.44 Acres • 7 Towers (T1–T7)</div>
+                  <div className="small fw-semibold">7 Towers • 0.8-Acre Pond</div>
                 </div>
               </div>
             </div>
@@ -95,10 +95,10 @@ export default function HeroAndOverview({ onOpenModal }) {
 
               <div className="row g-3 mb-4">
                 {[
-                  { label: 'Land Parcel', value: '7.44 Acres' },
-                  { label: 'Configurations', value: '3 BHK & 4 BHK' },
-                  { label: 'Open Greens', value: '75%+ Open Space' },
-                  { label: 'Clubhouse', value: '35,000+ Sq.Ft.' },
+                  { label: 'Towers', value: '7 Towers' },
+                  { label: 'Central Pond', value: '0.8 Acres' },
+                  { label: 'Podium Amenities', value: 'About 2 Acres' },
+                  { label: 'Clubhouse', value: '18,000 Sq.Ft.' },
                 ].map((stat) => (
                   <div className="col-6" key={stat.label}>
                     <div className="p-3 rounded-3 border bg-light h-100">

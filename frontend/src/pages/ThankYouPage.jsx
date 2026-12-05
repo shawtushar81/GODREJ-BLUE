@@ -50,7 +50,7 @@ export default function ThankYouPage({ onNavigate }) {
             className="btn text-white fw-semibold py-2"
             style={{ backgroundColor: '#7a1c38' }}
           >
-            Download Official E-Brochure (PDF)
+            Download Brochure (PDF)
           </a>
           <button
             type="button"

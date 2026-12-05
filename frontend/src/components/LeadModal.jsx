@@ -145,7 +145,7 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
             >
               <div>
                 <h5 className="modal-title fw-bold mb-1">
-                  {isBrochure ? 'Download Official Brochure' : 'Enquire Now — Godrej Blue'}
+                  {isBrochure ? 'Download Brochure' : 'Enquire Now — Godrej Blue'}
                 </h5>
                 <small style={{ color: '#dbeafe' }}>
                   BL Saha Road, New Alipore, Kolkata | 3 &amp; 4 BHK Residences

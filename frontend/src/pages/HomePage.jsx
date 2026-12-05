@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import NavbarAndDrawer from '../components/NavbarAndDrawer';
 import HeroAndOverview from '../components/HeroAndOverview';
 import AmenitiesAndFloorPlans from '../components/AmenitiesAndFloorPlans';
-import CostEstimator from '../components/CostEstimator';
 import MasterPlanSvg from '../components/MasterPlanSvg';
 import GallerySection from '../components/GallerySection';
 import LocationAndCommute from '../components/LocationAndCommute';
@@ -46,7 +45,6 @@ export default function HomePage({ pathname, onNavigate }) {
       <main className="flex-grow-1">
         <HeroAndOverview onOpenModal={handleOpenModal} />
         <AmenitiesAndFloorPlans onOpenModal={handleOpenModal} />
-        <CostEstimator onOpenModal={handleOpenModal} />
         <MasterPlanSvg onOpenModal={handleOpenModal} />
         <GallerySection />
         <LocationAndCommute />

@@ -11,35 +11,31 @@ const FAQS = [
   },
   {
     q: 'What apartment configurations are available?',
-    a: 'Godrej Blue offers spacious 3 BHK (1500 to 2100 sq.ft), 4 BHK (2400 sq.ft), and 4 BHK + Servant (2900 sq.ft) luxury residences.',
+    a: 'Godrej Blue offers 3 BHK-R (1509.81 sq.ft SBUA), 3 BHK-L (1870.19–1878.75 sq.ft SBUA), 3 BHK-XL (2082.70–2088.33 sq.ft SBUA), 4 BHK-L (2514.09–2522.82 sq.ft SBUA), and 4 BHK-XL (2859.62–2862.69 sq.ft SBUA).',
   },
   {
     q: 'What is the starting price of residences at Godrej Blue?',
-    a: '3 BHK starts at ₹ 2.6 Cr Onwards**, 4 BHK starts at ₹ 4 Cr Onwards**, and 4 BHK + Servant starts at ₹ 4.72 Cr Onwards**.',
+    a: 'Pricing is to be confirmed by Godrej Properties.',
   },
   {
-    q: 'How large is the total land parcel?',
-    a: 'The development spans 7.44 acres with 7 high-rise towers (T1–T7), a central natural pond, and over 75% open landscaped greens.',
+    q: 'What are the key project dimensions?',
+    a: 'Godrej Blue features 7 towers, a 0.8-acre natural pond, about 2 acres of podium amenities, and an 18,000 sq.ft. clubhouse (The Club by the Calm Waters).',
   },
   {
     q: 'What are the key amenities at Godrej Blue?',
-    a: 'Residents enjoy 40+ amenities divided into 5+ Pondside Amenities, 15+ Clubhouse Amenities, and 20+ Podium Amenities.',
+    a: 'Amenities include The Club by the Calm Waters (18,000 sq.ft.), infinity-edge swimming pool, pondside decks and boardwalk, and podium sports and leisure zones.',
   },
   {
     q: 'What is the expected possession timeline?',
-    a: 'Target completion and phased handover is scheduled for July–September 2029 as per WBRERA milestones.',
+    a: 'Possession date is to be confirmed by Godrej Properties.',
   },
   {
     q: 'Which metro stations are closest to the project?',
-    a: 'Rabindra Sarobar Metro and Mahanayak Uttam Kumar (Tollygunge) Metro stations are approximately 5 to 7 minutes away.',
+    a: 'Rabindra Sarobar Metro and Tollygunge Metro stations are approximately 1.3 km away (as per Google Maps, brochure page 11).',
   },
   {
-    q: 'Are home loans approved by major banks?',
-    a: 'Yes, major nationalized and private sector banks are empanelled for project finance and home loans.',
-  },
-  {
-    q: 'How can I download the official brochure or book a site visit?',
-    a: 'Click "Download Brochure" or "Enquire Now" anywhere on this page and submit your contact details to unlock instant brochure access and schedule a guided site tour.',
+    q: 'How can I enquire or request a site visit?',
+    a: 'Click "Enquire Now" anywhere on this page and submit your contact details to connect with the sales team.',
   },
 ];
 
@@ -154,10 +150,8 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
           </div>
 
           <div className="pt-4 small" style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
-            <strong className="text-white">Disclaimer:</strong> This website is for information purposes only and should
-            not be treated as the official website of the developer. Project details, images, pricing, availability and
-            specifications are indicative and may change without prior notice. Please verify the latest information,
-            terms and availability before making any booking decision.
+            <strong className="text-white">Disclaimer:</strong> Information on this site is based on the official brochure
+            and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.
           </div>
         </div>
       </footer>
