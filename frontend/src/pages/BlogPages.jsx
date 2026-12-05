@@ -36,7 +36,7 @@ export function BlogListPage() {
                       <div className="card h-100 border-0 shadow-sm rounded-4 p-4">
                         <div className="d-flex justify-content-between align-items-center mb-2">
                           <span className="badge bg-primary-subtle text-primary">{b.category}</span>
-                          <small className="text-muted">{b.publish_date}</small>
+                          <small className="text-muted">{b.publish_date || b.date}</small>
                         </div>
                         <h2 className="h5 fw-bold mb-2" style={{ color: '#001f4d' }}>
                           {b.title}
@@ -128,7 +128,7 @@ export function BlogDetailPage() {
               <article>
                 <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
                   <span className="badge bg-primary-subtle text-primary">{post.category}</span>
-                  <small className="text-muted">Published: {post.publish_date}</small>
+                  <small className="text-muted">Published: {post.publish_date || post.date}</small>
                   <small className="text-muted">• {post.readTime}</small>
                 </div>
                 <h1 className="h2 fw-bold mb-4" style={{ color: '#001f4d' }}>

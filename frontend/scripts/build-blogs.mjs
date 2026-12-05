@@ -6,6 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 const blogsSourceDir = path.join(rootDir, 'kolkata-38-blogs', 'godrej-blue-blogs', 'blogs');
 const publisherConfigPath = path.resolve(__dirname, '../src/data/publisherConfig.json');
+const existingBlogsPath = path.resolve(__dirname, '../src/data/existingBlogs.json');
 const outPublishedJson = path.resolve(__dirname, '../src/data/publishedBlogs.json');
 const outPublicJson = path.resolve(__dirname, '../public/assets/data/blogs.json');
 
@@ -249,11 +250,11 @@ export function buildScheduledBlogs() {
   );
   const publishedSlugs = new Set(duePosts.map((p) => p.slug));
 
-  const output = duePosts.map((p) => {
+  const scheduledOutput = duePosts.map((p) => {
     const wordCount = p.body.split(/\s+/).filter(Boolean).length;
     const readMins = Math.max(1, Math.round(wordCount / 200));
     return {
-      id: p.id,
+      id: `sched_${p.id}`,
       slug: p.slug,
       title: p.title,
       meta_title: p.meta_title,
@@ -266,8 +267,19 @@ export function buildScheduledBlogs() {
       date: p.publish_date,
       readTime: `${readMins} min read`,
       contentHtml: markdownToHtml(p.body, publishedSlugs),
+      isScheduledPost: true,
     };
   });
+
+  // Preserve previously published blogs from existingBlogs.json
+  let existingBlogs = [];
+  if (fs.existsSync(existingBlogsPath)) {
+    const rawExisting = fs.readFileSync(existingBlogsPath, 'utf8').replace(/^\uFEFF/, '');
+    existingBlogs = JSON.parse(rawExisting);
+  }
+  const scheduledSlugSet = new Set(scheduledOutput.map((p) => p.slug));
+  const mergedExisting = existingBlogs.filter((b) => b.slug && !scheduledSlugSet.has(b.slug));
+  const output = [...scheduledOutput, ...mergedExisting];
 
   fs.mkdirSync(path.dirname(outPublishedJson), { recursive: true });
   fs.writeFileSync(outPublishedJson, JSON.stringify(output, null, 2), 'utf8');
@@ -276,7 +288,7 @@ export function buildScheduledBlogs() {
   fs.writeFileSync(outPublicJson, JSON.stringify(output, null, 2), 'utf8');
 
   console.log(
-    `📅 [Blogs] IST Date: ${todayIST} | Published: ${output.length} / ${parsedPosts.length} scheduled posts`
+    `📅 [Blogs] IST Date: ${todayIST} | Scheduled Due: ${scheduledOutput.length} / ${parsedPosts.length} | Previously Published Preserved: ${mergedExisting.length} | Total Live: ${output.length}`
   );
   return { todayIST, total: parsedPosts.length, published: output };
 }

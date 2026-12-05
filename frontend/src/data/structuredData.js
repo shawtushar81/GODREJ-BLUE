@@ -47,8 +47,8 @@ export function buildBlogPostJsonLd(post, canonicalUrl) {
         '@id': `${url}#article`,
         headline: post.title,
         description: post.meta_description || post.summary || '',
-        datePublished: post.publish_date,
-        dateModified: post.publish_date,
+        datePublished: post.publish_date || post.date,
+        dateModified: post.publish_date || post.date,
         mainEntityOfPage: { '@type': 'WebPage', '@id': `${url}#webpage` },
         keywords: [post.primary_keyword, ...(post.secondary_keywords || [])].filter(Boolean).join(', '),
         author: {
