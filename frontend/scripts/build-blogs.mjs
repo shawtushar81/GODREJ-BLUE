@@ -245,9 +245,10 @@ export function buildScheduledBlogs() {
     };
   });
 
-  const duePosts = parsedPosts.filter(
-    (p) => p.publish_date && p.publish_date <= todayIST
-  );
+  const publishAll = cfg.publishAllImmediately === true;
+  const duePosts = publishAll
+    ? parsedPosts
+    : parsedPosts.filter((p) => p.publish_date && p.publish_date <= todayIST);
   const publishedSlugs = new Set(duePosts.map((p) => p.slug));
 
   const scheduledOutput = duePosts.map((p) => {
