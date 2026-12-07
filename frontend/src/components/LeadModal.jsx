@@ -141,19 +141,32 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
         tabIndex="-1"
         role="dialog"
         aria-modal="true"
-        style={{ backgroundColor: 'rgba(10, 20, 40, 0.72)', zIndex: 1055 }}
+        style={{
+          backgroundColor: 'rgba(10, 20, 40, 0.72)',
+          zIndex: 1080,
+          overflowY: 'auto',
+          padding: '12px',
+          height: '100dvh',
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget && !submitting) onClose();
         }}
       >
-        <div className="modal-dialog modal-dialog-centered" role="document">
-          <div className="modal-content border-0 shadow-lg" style={{ borderRadius: '14px', overflow: 'hidden' }}>
+        <div
+          className="modal-dialog modal-dialog-centered modal-dialog-scrollable my-0 mx-auto"
+          role="document"
+          style={{ maxWidth: '500px', width: '100%', height: 'auto', maxHeight: 'calc(100dvh - 24px)' }}
+        >
+          <div
+            className="modal-content border-0 shadow-lg d-flex flex-column"
+            style={{ borderRadius: '14px', overflow: 'hidden', maxHeight: 'calc(100dvh - 24px)' }}
+          >
             <div
-              className="modal-header text-white border-0"
-              style={{ background: 'linear-gradient(135deg, #001f4d 0%, #0a3b7a 100%)', padding: '18px 22px' }}
+              className="modal-header text-white border-0 flex-shrink-0"
+              style={{ background: 'linear-gradient(135deg, #001f4d 0%, #0a3b7a 100%)', padding: '14px 18px' }}
             >
               <div>
-                <h5 className="modal-title fw-bold mb-1">
+                <h5 className="modal-title fw-bold mb-1" style={{ color: '#ffffff' }}>
                   {isBrochure ? 'Request Brochure' : 'Enquire Now — Godrej Blue'}
                 </h5>
                 <small style={{ color: '#dbeafe' }}>
@@ -169,8 +182,16 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
               />
             </div>
 
-            <form onSubmit={handleSubmit} noValidate>
-              <div className="modal-body p-4 bg-white">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="d-flex flex-column flex-grow-1"
+              style={{ minHeight: 0 }}
+            >
+              <div
+                className="modal-body p-3 p-sm-4 bg-white flex-grow-1"
+                style={{ overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}
+              >
                 {error && (
                   <div className="alert alert-danger py-2 px-3 small mb-3" role="alert">
                     {error}
@@ -178,7 +199,7 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                 )}
 
                 <div className="row g-2 mb-3">
-                  <div className="col-6">
+                  <div className="col-12 col-sm-6">
                     <label className="form-label small fw-semibold text-dark">First Name *</label>
                     <input
                       type="text"
@@ -190,7 +211,7 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                       required
                     />
                   </div>
-                  <div className="col-6">
+                  <div className="col-12 col-sm-6">
                     <label className="form-label small fw-semibold text-dark">Last Name</label>
                     <input
                       type="text"
@@ -208,7 +229,7 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                   <div className="input-group">
                     <select
                       className="form-select"
-                      style={{ maxWidth: '140px' }}
+                      style={{ maxWidth: '130px' }}
                       value={countryCode}
                       onChange={(e) => setCountryCode(e.target.value)}
                       disabled={submitting}
@@ -221,6 +242,7 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                     </select>
                     <input
                       type="tel"
+                      inputMode="tel"
                       className="form-control"
                       placeholder="10-digit Mobile Number"
                       value={phone}
@@ -259,12 +281,20 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                 </div>
               </div>
 
-              <div className="modal-footer border-0 bg-light px-4 py-3">
+              <div
+                className="modal-footer border-0 bg-light px-3 px-sm-4 py-3 flex-shrink-0"
+                style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom))' }}
+              >
                 <button
                   type="submit"
-                  className="btn w-100 text-white fw-semibold py-2"
+                  className="btn w-100 text-white fw-semibold"
                   disabled={submitting}
-                  style={{ backgroundColor: '#002e6e', borderRadius: '8px' }}
+                  style={{
+                    backgroundColor: '#002e6e',
+                    borderRadius: '8px',
+                    minHeight: '46px',
+                    cursor: submitting ? 'not-allowed' : 'pointer',
+                  }}
                 >
                   {submitting
                     ? 'Submitting...'
