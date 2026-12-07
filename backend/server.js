@@ -12,9 +12,9 @@ try {
   maxmind = null;
 }
 
-// Load .env from repo root or backend/ without overriding platform env vars (e.g. Render)
-dotenv.config({ path: path.join(__dirname, '..', '.env') });
+// Load backend/.env first, then repo root .env as fallback (without overriding platform env vars)
 dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -592,7 +592,7 @@ app.post('/api/admin/login', (req, res) => {
   const cleanPass = (password || '').toString();
 
   if (
-    safeCompareStrings(cleanUser, ADMIN_USER) &&
+    safeCompareStrings(cleanUser.toLowerCase(), ADMIN_USER.toLowerCase()) &&
     safeCompareStrings(cleanPass, ADMIN_PASS)
   ) {
     const token = signAdminToken({
