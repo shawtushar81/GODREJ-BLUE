@@ -44,8 +44,11 @@ export default function GallerySection() {
                   src={item.thumb || item.src}
                   alt={item.title}
                   className="w-100 h-100"
+                  width="400"
+                  height="260"
                   style={{ objectFit: 'cover', transition: 'transform 0.3s ease' }}
                   loading="lazy"
+                  decoding="async"
                 />
                 <div
                   className="position-absolute bottom-0 start-0 end-0 p-2 text-white small fw-semibold"

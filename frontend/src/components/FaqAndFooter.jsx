@@ -52,9 +52,11 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
               <img
                 src="/assets/img/godrej_properties_logo.svg"
                 alt="Godrej Properties Limited developer logo"
+                width="200"
+                height="60"
                 loading="lazy"
                 decoding="async"
-                style={{ maxWidth: '200px', width: '100%' }}
+                style={{ maxWidth: '200px', width: '100%', height: 'auto' }}
               />
             </div>
             <div className="col-lg-9">
@@ -116,9 +118,9 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
         <div className="container">
           <div className="row g-4 align-items-center pb-4 border-bottom border-white border-opacity-25">
             <div className="col-lg-6">
-              <h4 className="fw-bold mb-1">Godrej Blue — New Alipore, Kolkata</h4>
-              <p className="small mb-0" style={{ color: '#bfdbfe' }}>
-                B.L. Saha Road, New Alipore, Kolkata – 700053 | WBRERA/P/KOL/2024/002211
+              <p className="h5 fw-bold mb-1 text-white">Godrej Blue — New Alipore, Kolkata</p>
+              <p className="small mb-0" style={{ color: '#dbeafe' }}>
+                B.L. Saha Road, New Alipore, Kolkata | WBRERA/P/KOL/2024/002211
               </p>
             </div>
             <div className="col-lg-6 d-flex flex-wrap gap-2 justify-content-lg-end">
@@ -156,18 +158,18 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
                     onNavigate('/admin');
                   }
                 }}
-                className="btn btn-outline-secondary btn-sm text-white-50"
+                className="btn btn-outline-light btn-sm"
               >
                 Admin
               </a>
             </div>
           </div>
 
-          <div className="pt-4 small" style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
+          <div className="pt-4 small" style={{ color: '#e2e8f0', lineHeight: 1.7 }}>
             <strong className="text-white">Disclaimer:</strong> Information on this site is based on the official brochure
             and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.
           </div>
-          <div className="pt-2 small" style={{ color: '#94a3b8', lineHeight: 1.6 }}>
+          <div className="pt-2 small" style={{ color: '#cbd5e1', lineHeight: 1.6 }}>
             <strong className="text-white">Tracking Notice:</strong> This website logs basic page-view analytics
             (IST timestamp, page URL, referrer, IP address, and browser user agent) to monitor site traffic and
             security. Known bots are excluded, and raw visitor logs are automatically deleted after 60 days.

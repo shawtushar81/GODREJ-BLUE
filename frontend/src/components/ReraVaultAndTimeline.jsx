@@ -23,6 +23,8 @@ export default function ReraVaultAndTimeline({ onOpenModal }) {
                   src="/landing_page/assets/img/updated_rera_qr.png"
                   alt="WBRERA registration QR code WBRERA/P/KOL/2024/002211 for Godrej Blue"
                   className="mx-auto mb-3"
+                  width="160"
+                  height="160"
                   loading="lazy"
                   decoding="async"
                   style={{ width: '160px', height: '160px', objectFit: 'contain' }}
@@ -96,7 +98,7 @@ export default function ReraVaultAndTimeline({ onOpenModal }) {
                     <span className="badge bg-primary">{m.period}</span>
                     <span className="small fw-semibold text-muted">{m.status}</span>
                   </div>
-                  <h6 className="fw-bold mb-0" style={{ color: '#001f4d' }}>{m.phase}</h6>
+                  <h3 className="h6 fw-bold mb-0" style={{ color: '#001f4d' }}>{m.phase}</h3>
                 </div>
               </div>
             ))}

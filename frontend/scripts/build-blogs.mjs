@@ -8,6 +8,7 @@ const blogsSourceDir = path.join(rootDir, 'kolkata-38-blogs', 'godrej-blue-blogs
 const publisherConfigPath = path.resolve(__dirname, '../src/data/publisherConfig.json');
 const existingBlogsPath = path.resolve(__dirname, '../src/data/existingBlogs.json');
 const outPublishedJson = path.resolve(__dirname, '../src/data/publishedBlogs.json');
+const outIndexJson = path.resolve(__dirname, '../src/data/blogsIndex.json');
 const outPublicJson = path.resolve(__dirname, '../public/assets/data/blogs.json');
 
 export function getTodayIST() {
@@ -284,6 +285,9 @@ export function buildScheduledBlogs() {
 
   fs.mkdirSync(path.dirname(outPublishedJson), { recursive: true });
   fs.writeFileSync(outPublishedJson, JSON.stringify(output, null, 2), 'utf8');
+
+  const indexOutput = output.map(({ contentHtml, ...meta }) => meta);
+  fs.writeFileSync(outIndexJson, JSON.stringify(indexOutput, null, 2), 'utf8');
 
   fs.mkdirSync(path.dirname(outPublicJson), { recursive: true });
   fs.writeFileSync(outPublicJson, JSON.stringify(output, null, 2), 'utf8');

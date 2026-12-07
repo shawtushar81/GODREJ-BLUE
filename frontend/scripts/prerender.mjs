@@ -130,7 +130,7 @@ async function run() {
     const description = post.meta_description || post.summary || '';
     const jsonLd = buildBlogPostJsonLd(post, canonical);
 
-    const html = injectHeadTags(template, {
+    let html = injectHeadTags(template, {
       appHtml,
       title,
       description,
@@ -138,6 +138,11 @@ async function run() {
       ogType: 'article',
       jsonLd,
     });
+    const safePostJson = JSON.stringify(post).replace(/</g, '\\u003c');
+    html = html.replace(
+      '</body>',
+      `  <script id="__BLOG_POST_DATA__" type="application/json">${safePostJson}</script>\n</body>`
+    );
 
     const outPath = path.join(distDir, 'blog', post.slug, 'index.html');
     fs.mkdirSync(path.dirname(outPath), { recursive: true });

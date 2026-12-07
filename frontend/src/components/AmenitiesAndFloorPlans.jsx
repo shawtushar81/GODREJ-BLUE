@@ -83,13 +83,15 @@ export default function AmenitiesAndFloorPlans({ onOpenModal }) {
                     src={pillar.image}
                     alt={`${pillar.title} icon at Godrej Blue New Alipore`}
                     className="mx-auto mb-3"
+                    width="180"
+                    height="72"
                     loading="lazy"
                     decoding="async"
                     style={{ height: '72px', width: 'auto', objectFit: 'contain' }}
                   />
-                  <h4 className="fw-bold mb-3" style={{ color: '#002e6e' }}>
+                  <h3 className="h4 fw-bold mb-3" style={{ color: '#002e6e' }}>
                     {pillar.title}
-                  </h4>
+                  </h3>
                   <ul className="list-unstyled text-secondary small mb-0 d-flex flex-column gap-2">
                     {pillar.items.map((item) => (
                       <li key={item}>• {item}</li>
@@ -140,6 +142,8 @@ export default function AmenitiesAndFloorPlans({ onOpenModal }) {
                   src={activePlan.image}
                   alt={`${activePlan.label} unit floor plan layout at Godrej Blue New Alipore`}
                   className="img-fluid rounded-3"
+                  width="640"
+                  height="360"
                   loading="lazy"
                   decoding="async"
                   style={{ maxHeight: '380px', objectFit: 'contain' }}

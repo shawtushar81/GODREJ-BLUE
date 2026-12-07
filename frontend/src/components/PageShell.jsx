@@ -24,10 +24,10 @@ export default function PageShell({ children }) {
         <div className="container">
           <div className="row g-4 align-items-center pb-4 border-bottom border-white border-opacity-25">
             <div className="col-lg-6">
-              <h4 className="fw-bold mb-1">
+              <p className="h5 fw-bold mb-1 text-white">
                 {projectData.project.name} — {projectData.project.location}
-              </h4>
-              <p className="small mb-0" style={{ color: '#bfdbfe' }}>
+              </p>
+              <p className="small mb-0" style={{ color: '#dbeafe' }}>
                 {projectData.project.location} | {projectData.project.rera.registration_number}
               </p>
             </div>
@@ -55,7 +55,7 @@ export default function PageShell({ children }) {
               </button>
               <button
                 type="button"
-                className="btn btn-outline-secondary btn-sm text-white-50"
+                className="btn btn-outline-light btn-sm"
                 onClick={() => navigate('/admin')}
               >
                 Admin
@@ -63,11 +63,11 @@ export default function PageShell({ children }) {
             </div>
           </div>
 
-          <div className="pt-4 small" style={{ color: '#cbd5e1', lineHeight: 1.7 }}>
+          <div className="pt-4 small" style={{ color: '#e2e8f0', lineHeight: 1.7 }}>
             <strong className="text-white">Disclaimer:</strong> Information on this site is based on the official brochure
             and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.
           </div>
-          <div className="pt-2 small" style={{ color: '#94a3b8', lineHeight: 1.6 }}>
+          <div className="pt-2 small" style={{ color: '#cbd5e1', lineHeight: 1.6 }}>
             <strong className="text-white">Tracking Notice:</strong> This website logs basic page-view analytics
             (IST timestamp, page URL, referrer, IP address, and browser user agent) to monitor site traffic and
             security. Known bots are excluded, and raw visitor logs are automatically deleted after 60 days.

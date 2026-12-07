@@ -95,9 +95,9 @@ export default function MasterPlanSvg({ onOpenModal }) {
                 </span>
                 <span className="small text-muted fw-semibold">{selectedTower.floors}</span>
               </div>
-              <h4 className="fw-bold mb-2" style={{ color: '#001f4d' }}>
+              <h3 className="h4 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 {selectedTower.config}
-              </h4>
+              </h3>
               <p className="text-secondary mb-3">
                 <strong>Primary Orientation:</strong> {selectedTower.view}
               </p>

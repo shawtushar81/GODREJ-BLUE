@@ -72,6 +72,8 @@ export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
               <img
                 src="/landing_page/assets/images/logo_v1.png"
                 alt="Godrej Blue New Alipore"
+                width="98"
+                height="42"
                 style={{ height: '42px', width: 'auto', objectFit: 'contain' }}
               />
             </a>
@@ -241,9 +243,9 @@ export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
         <button
           type="button"
           className="btn btn-outline-dark flex-fill fw-semibold btn-sm py-2"
-          onClick={() => onOpenModal('brochure')}
+          onClick={() => (onNavigate ? onNavigate('/floor-plans') : (window.location.href = '/floor-plans'))}
         >
-          Brochure
+          Get Floor Plan
         </button>
         <button
           type="button"

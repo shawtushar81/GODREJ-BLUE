@@ -10,10 +10,11 @@ export default function HeroAndOverview({ onOpenModal }) {
           <img
             src="/landing_page/assets/images/blue_desk_30.webp"
             alt="Godrej Blue residential project on BL Saha Road, New Alipore, Kolkata"
-            className="w-100 d-block"
+            className="hero-picture-img"
+            width="1600"
+            height="800"
             fetchPriority="high"
             decoding="async"
-            style={{ maxHeight: '760px', objectFit: 'cover' }}
           />
         </picture>
 
@@ -34,10 +35,16 @@ export default function HeroAndOverview({ onOpenModal }) {
               <h1 className="display-6 fw-bold mb-2 text-white">
                 GODREJ BLUE — The Essence of Expansive Living
               </h1>
-              <p className="mb-0" style={{ color: '#dbeafe', fontSize: '1.05rem' }}>
+              <p className="mb-3 prose-limit" style={{ color: '#dbeafe', fontSize: '1.05rem' }}>
                 3 &amp; 4 BHK Residences across 7 Towers with a 0.8-acre natural pond and ~2 acres of podium amenities.
                 Pricing: <strong className="text-white">To be confirmed by Godrej Properties</strong>.
               </p>
+              <div className="row g-2 small" style={{ color: '#e2e8f0' }}>
+                <div className="col-6 col-md-3"><strong>Location:</strong> BL Saha Rd, New Alipore</div>
+                <div className="col-6 col-md-3"><strong>Homes:</strong> 3 &amp; 4 BHK</div>
+                <div className="col-6 col-md-3"><strong>RERA:</strong> WBRERA/P/KOL/2024/002211</div>
+                <div className="col-6 col-md-3"><strong>Possession:</strong> To be confirmed</div>
+              </div>
             </div>
             <div className="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
               <button
@@ -70,6 +77,8 @@ export default function HeroAndOverview({ onOpenModal }) {
                   src="/landing_page/assets/img/overview-image-2.jpg"
                   alt="Godrej Blue landscaped podium and pondside living overview in New Alipore"
                   className="img-fluid w-100"
+                  width="470"
+                  height="476"
                   loading="lazy"
                   decoding="async"
                   style={{ objectFit: 'cover', maxHeight: '460px' }}

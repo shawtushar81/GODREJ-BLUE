@@ -1,15 +1,36 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import publishedBlogs from '../data/publishedBlogs.json';
+import blogsIndex from '../data/blogsIndex.json';
 
 const PAGE_SIZE = 9;
 
 export default function BlogsSection() {
-  const blogs = publishedBlogs;
+  const blogs = blogsIndex;
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [activeBlog, setActiveBlog] = useState(null);
+  const [fullCache, setFullCache] = useState(null);
+
+  async function handleQuickRead(blogMeta) {
+    setActiveBlog(blogMeta);
+    if (fullCache) {
+      const found = fullCache.find((b) => b.slug === blogMeta.slug);
+      if (found) setActiveBlog(found);
+      return;
+    }
+    try {
+      const res = await fetch('/assets/data/blogs.json');
+      if (res.ok) {
+        const all = await res.json();
+        setFullCache(all);
+        const found = all.find((b) => b.slug === blogMeta.slug);
+        if (found) setActiveBlog(found);
+      }
+    } catch {
+      // Summary fallback remains visible
+    }
+  }
 
   const categories = useMemo(() => {
     const cats = Array.from(new Set(blogs.map((b) => b.category).filter(Boolean)));
@@ -94,16 +115,16 @@ export default function BlogsSection() {
                       <span className="badge bg-primary-subtle text-primary">{blog.category}</span>
                       <small className="text-muted">{blog.readTime || '2 min read'}</small>
                     </div>
-                    <h5 className="fw-bold mb-2" style={{ color: '#001f4d' }}>
+                    <h3 className="h5 fw-bold mb-2" style={{ color: '#001f4d' }}>
                       {blog.title}
-                    </h5>
+                    </h3>
                     <p className="text-secondary small mb-3">{blog.summary}</p>
                   </div>
                   <div className="d-flex gap-2 align-items-center">
                     <button
                       type="button"
                       className="btn btn-sm btn-outline-primary fw-semibold"
-                      onClick={() => setActiveBlog(blog)}
+                      onClick={() => handleQuickRead(blog)}
                     >
                       Quick Read
                     </button>

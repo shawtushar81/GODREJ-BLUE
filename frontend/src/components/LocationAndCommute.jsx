@@ -73,9 +73,9 @@ export default function LocationAndCommute() {
           {LOCATION_GROUPS.map((group) => (
             <div className="col-md-6 col-lg-3" key={group.title}>
               <div className="card h-100 border-0 shadow-sm rounded-4 p-4" style={{ backgroundColor: '#f8fafc' }}>
-                <h5 className="fw-bold mb-3" style={{ color: '#002e6e' }}>
+                <h3 className="h5 fw-bold mb-3" style={{ color: '#002e6e' }}>
                   {group.title}
-                </h5>
+                </h3>
                 <ul className="list-unstyled mb-0 d-flex flex-column gap-2 small">
                   {group.items.map((item) => (
                     <li key={item.name} className="d-flex justify-content-between text-secondary border-bottom pb-1">
@@ -92,7 +92,7 @@ export default function LocationAndCommute() {
         <div id="commute-matrix" className="card border-0 shadow rounded-4 p-4" style={{ backgroundColor: '#001f4d', color: '#fff' }}>
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-              <h4 className="fw-bold mb-1 text-white">Live Commute Time Matrix</h4>
+              <h3 className="h4 fw-bold mb-1 text-white">Live Commute Time Matrix</h3>
               <small style={{ color: '#bfdbfe' }}>Estimated travel times from Godrej Blue, BL Saha Road</small>
             </div>
             <div className="btn-group">
