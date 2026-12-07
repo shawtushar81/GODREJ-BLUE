@@ -93,7 +93,7 @@ export default function ReraVaultAndTimeline({ onOpenModal }) {
           <div className="row g-3 justify-content-center">
             {TIMELINE_MILESTONES.map((m) => (
               <div className="col-md-6" key={m.phase}>
-                <div className="card h-100 border-0 shadow-sm rounded-4 p-4" style={{ backgroundColor: '#f8fafc' }}>
+                <div className="card card-interactive h-100 border-0 shadow-sm rounded-4 p-4" style={{ backgroundColor: '#f8fafc' }}>
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span className="badge bg-primary">{m.period}</span>
                     <span className="small fw-semibold text-muted">{m.status}</span>

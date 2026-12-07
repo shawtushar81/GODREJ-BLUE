@@ -72,7 +72,7 @@ export default function LocationAndCommute() {
         <div className="row g-4 mb-5">
           {LOCATION_GROUPS.map((group) => (
             <div className="col-md-6 col-lg-3" key={group.title}>
-              <div className="card h-100 border-0 shadow-sm rounded-4 p-4" style={{ backgroundColor: '#f8fafc' }}>
+              <div className="card card-interactive h-100 border-0 shadow-sm rounded-4 p-4" style={{ backgroundColor: '#f8fafc' }}>
                 <h3 className="h5 fw-bold mb-3" style={{ color: '#002e6e' }}>
                   {group.title}
                 </h3>

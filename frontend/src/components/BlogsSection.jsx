@@ -117,7 +117,7 @@ export default function BlogsSection() {
           <div className="row g-4">
             {visibleBlogs.map((blog) => (
               <div className="col-md-6 col-lg-4" key={blog.id || blog.slug}>
-                <div className="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white d-flex flex-column justify-content-between">
+                <div className="card card-interactive h-100 border-0 shadow-sm rounded-4 p-4 bg-white d-flex flex-column justify-content-between">
                   <div>
                     <div className="d-flex justify-content-between align-items-center mb-2">
                       <span className="badge bg-primary-subtle text-primary">{blog.category}</span>

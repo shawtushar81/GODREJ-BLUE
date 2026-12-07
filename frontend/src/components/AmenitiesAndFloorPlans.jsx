@@ -78,7 +78,7 @@ export default function AmenitiesAndFloorPlans({ onOpenModal }) {
           <div className="row g-4">
             {AMENITY_PILLARS.map((pillar) => (
               <div className="col-md-4" key={pillar.title}>
-                <div className="card h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+                <div className="card card-interactive h-100 border-0 shadow-sm rounded-4 p-4 text-center">
                   <img
                     src={pillar.image}
                     alt={`${pillar.title} icon at Godrej Blue New Alipore`}
