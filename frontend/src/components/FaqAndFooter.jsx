@@ -167,6 +167,12 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
             <strong className="text-white">Disclaimer:</strong> Information on this site is based on the official brochure
             and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.
           </div>
+          <div className="pt-2 small" style={{ color: '#94a3b8', lineHeight: 1.6 }}>
+            <strong className="text-white">Privacy &amp; Analytics Notice:</strong> This site logs page views
+            (timestamp, URL, referrer), a salted SHA-256 hash of your IP address, and approximate city-level location
+            via a local GeoLite2 database. No full IP addresses are stored permanently in analytics, and raw analytics
+            data is automatically deleted after 60 days.
+          </div>
         </div>
       </footer>
     </>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
+import PageViewTracker from './components/PageViewTracker';
 import HomePage from './pages/HomePage';
 import ThankYouPage from './pages/ThankYouPage';
 import AdminPage from './pages/AdminPage';
@@ -19,7 +20,9 @@ export default function App() {
   const navigate = useNavigate();
 
   return (
-    <Routes>
+    <>
+      <PageViewTracker />
+      <Routes>
       <Route path="/" element={<HomePage onNavigate={navigate} />} />
       <Route path="/3-bhk" element={<UnitCategoryPage category="3 BHK" routeKey="/3-bhk" />} />
       <Route path="/4-bhk" element={<UnitCategoryPage category="4 BHK" routeKey="/4-bhk" />} />
@@ -36,6 +39,7 @@ export default function App() {
       <Route path="/thankyou" element={<ThankYouPage onNavigate={navigate} />} />
       <Route path="/admin" element={<AdminPage onNavigate={navigate} />} />
       <Route path="*" element={<HomePage onNavigate={navigate} />} />
-    </Routes>
+      </Routes>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiUrl } from '../config/api';
+import VisitorMap from '../components/VisitorMap';
 
 const TOKEN_KEY = 'godrej_admin_token';
 
@@ -20,6 +21,7 @@ export default function AdminPage({ onNavigate }) {
   const [editStatus, setEditStatus] = useState('New');
   const [editNotes, setEditNotes] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+  const [activeTab, setActiveTab] = useState('leads'); // leads | visitors
 
   const fetchDashboard = useCallback(async () => {
     if (!token) return;
@@ -238,6 +240,27 @@ export default function AdminPage({ onNavigate }) {
       </header>
 
       <div className="container-fluid p-4">
+        <div className="d-flex gap-2 mb-4">
+          <button
+            type="button"
+            className={`btn btn-sm fw-semibold px-3 ${activeTab === 'leads' ? 'btn-dark' : 'btn-outline-dark bg-white'}`}
+            onClick={() => setActiveTab('leads')}
+          >
+            Leads CRM
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm fw-semibold px-3 ${activeTab === 'visitors' ? 'btn-dark' : 'btn-outline-dark bg-white'}`}
+            onClick={() => setActiveTab('visitors')}
+          >
+            Visitor Map (60d Privacy-Conscious)
+          </button>
+        </div>
+
+        {activeTab === 'visitors' ? (
+          <VisitorMap token={token} />
+        ) : (
+          <>
         {/* KPI Cards */}
         <div className="row g-3 mb-4">
           {[
@@ -390,6 +413,8 @@ export default function AdminPage({ onNavigate }) {
             </table>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       {/* Lead Details Modal */}

@@ -5,6 +5,12 @@ const path = require('path');
 const fs = require('fs');
 const { MongoClient } = require('mongodb');
 const dotenv = require('dotenv');
+let maxmind = null;
+try {
+  maxmind = require('maxmind');
+} catch {
+  maxmind = null;
+}
 
 // Load .env from repo root or backend/ without overriding platform env vars (e.g. Render)
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
@@ -195,7 +201,16 @@ async function connectToMongo() {
     await ipCollection.createIndex({ ip: 1 }, { unique: true });
     await ipCollection.createIndex({ isRedMarked: 1 });
 
-    console.log('🗄️  [MongoDB] Database indexes verified on "leads" & "ip_tracking"');
+    const pageViewsCollection = db.collection('page_views');
+    await pageViewsCollection.createIndex(
+      { timestamp: 1 },
+      { expireAfterSeconds: 60 * 24 * 60 * 60 }
+    );
+    await pageViewsCollection.createIndex({ ipHash: 1 });
+    await pageViewsCollection.createIndex({ page: 1 });
+    await pageViewsCollection.createIndex({ referrer: 1 });
+
+    console.log('🗄️  [MongoDB] Database indexes verified on "leads", "ip_tracking" & "page_views" (60d TTL)');
   } catch (err) {
     isConnected = false;
     db = null;
@@ -816,6 +831,217 @@ app.get('/api/admin/export', requireAdminAuth, async (req, res) => {
   } catch (err) {
     console.error('❌ [MongoDB] Error generating CSV export:', err.message);
     res.status(500).json({ success: false, message: 'Error generating export' });
+  }
+});
+
+// ==========================================
+// Privacy-Conscious Visitor Analytics (Admin Map)
+// ==========================================
+const VISITOR_HASH_SALT = process.env.VISITOR_HASH_SALT || AUTH_SECRET;
+const GEOLITE2_DB_PATH =
+  process.env.GEOLITE2_DB_PATH || path.join(__dirname, 'data', 'GeoLite2-City.mmdb');
+const VISITOR_EXCLUDE_IPS = new Set(
+  (process.env.VISITOR_EXCLUDE_IPS || '')
+    .split(',')
+    .map((s) => s.trim().replace(/^::ffff:/, ''))
+    .filter(Boolean)
+);
+const BOT_UA_REGEX =
+  /bot|crawl|spider|slurp|mediapartners|bingpreview|facebookexternalhit|whatsapp|telegrambot|lighthouse|headlesschrome|curl|wget|python-requests|postman|uptimerobot|pingdom/i;
+
+let geoReader = null;
+let geoDbLoaded = false;
+
+async function initGeoIpReader() {
+  if (!maxmind || !fs.existsSync(GEOLITE2_DB_PATH)) {
+    geoDbLoaded = false;
+    console.log(`ℹ️  [GeoLite2] Local DB not found at ${GEOLITE2_DB_PATH} (city/coords will be Unknown until added).`);
+    return;
+  }
+  try {
+    geoReader = await maxmind.open(GEOLITE2_DB_PATH);
+    geoDbLoaded = true;
+    console.log(`🌍 [GeoLite2] Loaded local GeoIP database from ${GEOLITE2_DB_PATH}`);
+  } catch (err) {
+    geoDbLoaded = false;
+    console.warn('⚠️ [GeoLite2] Failed to open GeoIP DB:', err.message);
+  }
+}
+initGeoIpReader();
+
+function extractClientIp(req) {
+  const forwarded = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  const raw = forwarded || req.socket?.remoteAddress || '';
+  return raw.replace(/^::ffff:/, '').trim();
+}
+
+function hashVisitorIp(ip) {
+  return crypto
+    .createHmac('sha256', VISITOR_HASH_SALT)
+    .update(String(ip || 'unknown'))
+    .digest('hex');
+}
+
+function lookupApproxGeo(ip) {
+  if (!geoReader || !ip) {
+    return { city: 'Unknown', country: 'Unknown', lat: null, lng: null };
+  }
+  try {
+    const res = geoReader.get(ip);
+    if (!res) return { city: 'Unknown', country: 'Unknown', lat: null, lng: null };
+    const lat = typeof res.location?.latitude === 'number' ? Number(res.location.latitude.toFixed(2)) : null;
+    const lng = typeof res.location?.longitude === 'number' ? Number(res.location.longitude.toFixed(2)) : null;
+    return {
+      city: res.city?.names?.en || 'Unknown',
+      country: res.country?.names?.en || 'Unknown',
+      lat,
+      lng,
+    };
+  } catch {
+    return { city: 'Unknown', country: 'Unknown', lat: null, lng: null };
+  }
+}
+
+app.post('/api/analytics/pageview', async (req, res) => {
+  try {
+    const ua = req.headers['user-agent'] || '';
+    if (!ua || BOT_UA_REGEX.test(ua)) {
+      return res.status(200).json({ ok: true, tracked: false, reason: 'bot_excluded' });
+    }
+
+    const clientIp = extractClientIp(req);
+    if (clientIp && VISITOR_EXCLUDE_IPS.has(clientIp)) {
+      return res.status(200).json({ ok: true, tracked: false, reason: 'ip_excluded' });
+    }
+
+    if (!isConnected || !db) {
+      return res.status(200).json({ ok: true, tracked: false, reason: 'db_unavailable' });
+    }
+
+    const body = req.body || {};
+    const page = String(body.page || '/').slice(0, 240);
+    if (page.startsWith('/admin')) {
+      return res.status(200).json({ ok: true, tracked: false, reason: 'admin_excluded' });
+    }
+
+    const rawRef = String(body.referrer || '').trim();
+    const referrer = rawRef ? rawRef.slice(0, 300) : 'Direct';
+    const ipHash = hashVisitorIp(clientIp);
+    const geo = lookupApproxGeo(clientIp);
+
+    await db.collection('page_views').insertOne({
+      timestamp: new Date(),
+      page,
+      referrer,
+      ipHash,
+      city: geo.city,
+      country: geo.country,
+      lat: geo.lat,
+      lng: geo.lng,
+    });
+
+    return res.status(201).json({ ok: true, tracked: true });
+  } catch (err) {
+    console.warn('⚠️ [Analytics] Pageview log error:', err.message);
+    return res.status(200).json({ ok: true, tracked: false });
+  }
+});
+
+app.get('/api/admin/visitors', requireAdminAuth, async (req, res) => {
+  if (!isConnected || !db) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database is currently unavailable.',
+    });
+  }
+  try {
+    const { startDate, endDate, page, referrer } = req.query;
+    const match = {};
+
+    if (startDate || endDate) {
+      match.timestamp = {};
+      if (startDate) {
+        const s = new Date(`${startDate}T00:00:00.000Z`);
+        if (!Number.isNaN(s.getTime())) match.timestamp.$gte = s;
+      }
+      if (endDate) {
+        const e = new Date(`${endDate}T23:59:59.999Z`);
+        if (!Number.isNaN(e.getTime())) match.timestamp.$lte = e;
+      }
+      if (Object.keys(match.timestamp).length === 0) delete match.timestamp;
+    }
+    if (page && page !== 'all') {
+      match.page = String(page);
+    }
+    if (referrer && referrer !== 'all') {
+      match.referrer = String(referrer);
+    }
+
+    const col = db.collection('page_views');
+    const [groups, allPages, allReferrers] = await Promise.all([
+      col
+        .aggregate([
+          { $match: match },
+          { $sort: { timestamp: -1 } },
+          {
+            $group: {
+              _id: '$ipHash',
+              visitCount: { $sum: 1 },
+              city: { $first: '$city' },
+              country: { $first: '$country' },
+              lat: { $first: '$lat' },
+              lng: { $first: '$lng' },
+              lastSeen: { $first: '$timestamp' },
+              visits: {
+                $push: {
+                  page: '$page',
+                  referrer: '$referrer',
+                  timestamp: '$timestamp',
+                },
+              },
+            },
+          },
+          { $sort: { visitCount: -1, lastSeen: -1 } },
+          { $limit: 500 },
+        ])
+        .toArray(),
+      col.distinct('page'),
+      col.distinct('referrer'),
+    ]);
+
+    const visitors = groups.map((g) => ({
+      ipHash: g._id,
+      shortId: String(g._id).slice(0, 10),
+      visitCount: g.visitCount,
+      city: g.city || 'Unknown',
+      country: g.country || 'Unknown',
+      lat: g.lat,
+      lng: g.lng,
+      lastSeen: g.lastSeen,
+      visits: (g.visits || []).slice(0, 50),
+    }));
+
+    const totalViews = visitors.reduce((acc, v) => acc + v.visitCount, 0);
+    const mappableVisitors = visitors.filter(
+      (v) => typeof v.lat === 'number' && typeof v.lng === 'number'
+    ).length;
+
+    res.json({
+      success: true,
+      totalViews,
+      uniqueVisitors: visitors.length,
+      mappableVisitors,
+      geoDbLoaded,
+      retentionDays: 60,
+      filters: {
+        pages: allPages.sort(),
+        referrers: allReferrers.sort(),
+      },
+      visitors,
+    });
+  } catch (err) {
+    console.error('❌ [Analytics] Error fetching /api/admin/visitors:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to load visitor analytics' });
   }
 });
 
