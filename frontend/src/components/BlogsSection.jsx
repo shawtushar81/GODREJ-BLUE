@@ -63,6 +63,14 @@ export default function BlogsSection() {
           <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
             Godrej Blue Knowledge Hub
           </h2>
+          <div className="d-flex justify-content-center flex-wrap gap-2 mt-3">
+            <Link to="/blog" className="btn btn-sm btn-outline-primary fw-semibold">
+              View All {blogs.length} Blog Posts →
+            </Link>
+            <Link to="/godrej-blue" className="btn btn-sm btn-outline-dark fw-semibold">
+              Explore 50 Topic Guides →
+            </Link>
+          </div>
         </div>
 
         {/* Filter & Search Bar */}

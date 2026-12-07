@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { label: 'Location', href: '/location' },
   { label: 'RERA', href: '/rera' },
   { label: 'Blog', href: '/blog' },
+  { label: 'Guides', href: '/godrej-blue' },
   { label: 'FAQ', href: '/faq' },
 ];
 
@@ -79,14 +80,14 @@ export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
             </a>
           </div>
 
-          <nav className="d-none d-xl-flex align-items-center gap-3">
-            {NAV_LINKS.slice(0, 7).map((item) => (
+          <nav className="d-none d-xl-flex align-items-center gap-2">
+            {NAV_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={(e) => handleAnchor(e, item.href)}
                 className="text-white text-decoration-none small fw-medium px-2 py-1"
-                style={{ opacity: 0.92 }}
+                style={{ opacity: 0.94 }}
               >
                 {item.label}
               </a>
