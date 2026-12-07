@@ -32,6 +32,7 @@ export function buildClusterArticleJsonLd(article, canonicalUrl) {
       url,
       description: article.meta_description || '',
       datePosted: article.date || '2026-12-07',
+      priceRange: '₹2.40 Cr - ₹4.65 Cr',
       identifier: {
         '@type': 'PropertyValue',
         propertyID: 'WBRERA',
@@ -45,10 +46,16 @@ export function buildClusterArticleJsonLd(article, canonicalUrl) {
       numberOfRooms: '3, 4',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'BL Saha Road, New Alipore',
+        streetAddress: '82/1 BL Saha Road, New Alipore',
         addressLocality: 'Kolkata',
         addressRegion: 'West Bengal',
+        postalCode: '700053',
         addressCountry: 'IN',
+      },
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: 22.5015,
+        longitude: 88.3340,
       },
     },
     {

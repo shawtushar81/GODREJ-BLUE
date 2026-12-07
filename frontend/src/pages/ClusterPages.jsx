@@ -7,7 +7,7 @@ import { buildClusterArticleJsonLd } from '../data/structuredData';
 import clustersIndex from '../data/clustersIndex.json';
 
 const AGENCY_DISCLAIMER =
-  'Disclaimer: This page is published by an independent marketing agency and authorized channel advisor for informational purposes. Official developer portal: Godrej Properties. Project RERA: WBRERA/P/KOL/2024/002211.';
+  'Disclaimer: This website is operated by an independent marketing agency and authorized channel advisor for informational and lead facilitation purposes. It is not the official developer website of Godrej Properties Limited. Official project registration: WBRERA/P/KOL/2024/002211 (available at rera.wb.gov.in).';
 
 const CLUSTER_LABELS = {
   cluster_1_core_project_intelligence: 'Core Project Intelligence',
@@ -211,7 +211,7 @@ export function ClusterArticlePage() {
                 <aside className="col-lg-4">
                   <div className="card border-0 shadow-sm rounded-4 p-4 sticky-top" style={{ top: '84px' }}>
                     <h2 className="h5 fw-bold mb-3" style={{ color: '#001f4d' }}>
-                      Articles in this cluster
+                      More in this Cluster
                     </h2>
                     <ul className="list-unstyled small d-flex flex-column gap-2 mb-4">
                       {siblings.map((sib) => (
