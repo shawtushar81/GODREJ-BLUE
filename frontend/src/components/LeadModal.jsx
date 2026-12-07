@@ -252,10 +252,10 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                   <strong>Privacy Notice (DPDP Act, 2023 — Draft for Legal Review):</strong>{' '}
                   Data Fiduciary: Website Operator acting for the <strong>{LEAD_RECIPIENT}</strong>. Purpose:
                   Responding to your property enquiry, sharing project updates, and preventing duplicate/automated
-                  submissions. Page-view analytics use salted SHA-256 IP hashes and approximate city lookup (auto-deleted
-                  after 60 days; no full IPs stored permanently in analytics). You may withdraw consent or request erasure
-                  at any time by contacting the <strong>{LEAD_RECIPIENT}</strong> (Contact address: To be confirmed by
-                  Godrej Properties).
+                  submissions. Basic page-view logs (IST timestamp, page URL, referrer, IP address, user agent) are
+                  automatically deleted after 60 days. You may withdraw consent or request erasure at any time by
+                  contacting the <strong>{LEAD_RECIPIENT}</strong> (Contact address: To be confirmed by Godrej
+                  Properties).
                 </div>
               </div>
 

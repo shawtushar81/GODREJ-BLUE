@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiUrl } from '../config/api';
-import VisitorMap from '../components/VisitorMap';
+import VisitorTracker from '../components/VisitorTracker';
 
 const TOKEN_KEY = 'godrej_admin_token';
 
@@ -253,12 +253,12 @@ export default function AdminPage({ onNavigate }) {
             className={`btn btn-sm fw-semibold px-3 ${activeTab === 'visitors' ? 'btn-dark' : 'btn-outline-dark bg-white'}`}
             onClick={() => setActiveTab('visitors')}
           >
-            Visitor Map (60d Privacy-Conscious)
+            Visitor Tracker (60d)
           </button>
         </div>
 
         {activeTab === 'visitors' ? (
-          <VisitorMap token={token} />
+          <VisitorTracker token={token} />
         ) : (
           <>
         {/* KPI Cards */}

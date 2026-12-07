@@ -5,12 +5,6 @@ const path = require('path');
 const fs = require('fs');
 const { MongoClient } = require('mongodb');
 const dotenv = require('dotenv');
-let maxmind = null;
-try {
-  maxmind = require('maxmind');
-} catch {
-  maxmind = null;
-}
 
 // Load backend/.env first, then repo root .env as fallback (without overriding platform env vars)
 dotenv.config({ path: path.join(__dirname, '.env') });
@@ -206,7 +200,7 @@ async function connectToMongo() {
       { timestamp: 1 },
       { expireAfterSeconds: 60 * 24 * 60 * 60 }
     );
-    await pageViewsCollection.createIndex({ ipHash: 1 });
+    await pageViewsCollection.createIndex({ ip: 1 });
     await pageViewsCollection.createIndex({ page: 1 });
     await pageViewsCollection.createIndex({ referrer: 1 });
 
@@ -835,109 +829,103 @@ app.get('/api/admin/export', requireAdminAuth, async (req, res) => {
 });
 
 // ==========================================
-// Privacy-Conscious Visitor Analytics (Admin Map)
+// Simple Visitor Tracker (Admin Dashboard)
 // ==========================================
-const VISITOR_HASH_SALT = process.env.VISITOR_HASH_SALT || AUTH_SECRET;
-const GEOLITE2_DB_PATH =
-  process.env.GEOLITE2_DB_PATH || path.join(__dirname, 'data', 'GeoLite2-City.mmdb');
-const VISITOR_EXCLUDE_IPS = new Set(
-  (process.env.VISITOR_EXCLUDE_IPS || '')
+const IGNORED_IPS = new Set(
+  (process.env.IGNORED_IPS || process.env.VISITOR_EXCLUDE_IPS || '')
     .split(',')
     .map((s) => s.trim().replace(/^::ffff:/, ''))
     .filter(Boolean)
 );
 const BOT_UA_REGEX =
   /bot|crawl|spider|slurp|mediapartners|bingpreview|facebookexternalhit|whatsapp|telegrambot|lighthouse|headlesschrome|curl|wget|python-requests|postman|uptimerobot|pingdom/i;
+const STATIC_EXT_REGEX =
+  /\.(js|css|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot|pdf|json|xml|txt|map)$/i;
 
-let geoReader = null;
-let geoDbLoaded = false;
-
-async function initGeoIpReader() {
-  if (!maxmind || !fs.existsSync(GEOLITE2_DB_PATH)) {
-    geoDbLoaded = false;
-    console.log(`ℹ️  [GeoLite2] Local DB not found at ${GEOLITE2_DB_PATH} (city/coords will be Unknown until added).`);
-    return;
-  }
-  try {
-    geoReader = await maxmind.open(GEOLITE2_DB_PATH);
-    geoDbLoaded = true;
-    console.log(`🌍 [GeoLite2] Loaded local GeoIP database from ${GEOLITE2_DB_PATH}`);
-  } catch (err) {
-    geoDbLoaded = false;
-    console.warn('⚠️ [GeoLite2] Failed to open GeoIP DB:', err.message);
-  }
-}
-initGeoIpReader();
-
-function extractClientIp(req) {
-  const forwarded = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  const raw = forwarded || req.socket?.remoteAddress || '';
+function extractRealIp(req) {
+  const cfIp = (req.headers['cf-connecting-ip'] || '').toString().trim();
+  const realIp = (req.headers['x-real-ip'] || '').toString().trim();
+  const forwarded = (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim();
+  const raw = cfIp || realIp || forwarded || req.socket?.remoteAddress || '';
   return raw.replace(/^::ffff:/, '').trim();
 }
 
-function hashVisitorIp(ip) {
-  return crypto
-    .createHmac('sha256', VISITOR_HASH_SALT)
-    .update(String(ip || 'unknown'))
-    .digest('hex');
+function formatIST(dateObj) {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  })
+    .format(dateObj)
+    .replace(' ', 'T') + '+05:30';
 }
 
-function lookupApproxGeo(ip) {
-  if (!geoReader || !ip) {
-    return { city: 'Unknown', country: 'Unknown', lat: null, lng: null };
+function getTodayISTStart() {
+  const istDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  return new Date(`${istDate}T00:00:00.000+05:30`);
+}
+
+function buildDateMatch(startDate, endDate) {
+  if (!startDate && !endDate) return {};
+  const range = {};
+  if (startDate) {
+    const s = new Date(`${startDate}T00:00:00.000+05:30`);
+    if (!Number.isNaN(s.getTime())) range.$gte = s;
   }
-  try {
-    const res = geoReader.get(ip);
-    if (!res) return { city: 'Unknown', country: 'Unknown', lat: null, lng: null };
-    const lat = typeof res.location?.latitude === 'number' ? Number(res.location.latitude.toFixed(2)) : null;
-    const lng = typeof res.location?.longitude === 'number' ? Number(res.location.longitude.toFixed(2)) : null;
-    return {
-      city: res.city?.names?.en || 'Unknown',
-      country: res.country?.names?.en || 'Unknown',
-      lat,
-      lng,
-    };
-  } catch {
-    return { city: 'Unknown', country: 'Unknown', lat: null, lng: null };
+  if (endDate) {
+    const e = new Date(`${endDate}T23:59:59.999+05:30`);
+    if (!Number.isNaN(e.getTime())) range.$lte = e;
   }
+  return Object.keys(range).length > 0 ? { timestamp: range } : {};
 }
 
 app.post('/api/analytics/pageview', async (req, res) => {
   try {
-    const ua = req.headers['user-agent'] || '';
+    const ua = (req.headers['user-agent'] || '').toString().trim();
     if (!ua || BOT_UA_REGEX.test(ua)) {
       return res.status(200).json({ ok: true, tracked: false, reason: 'bot_excluded' });
     }
 
-    const clientIp = extractClientIp(req);
-    if (clientIp && VISITOR_EXCLUDE_IPS.has(clientIp)) {
-      return res.status(200).json({ ok: true, tracked: false, reason: 'ip_excluded' });
+    const ip = extractRealIp(req);
+    if (ip && IGNORED_IPS.has(ip)) {
+      return res.status(200).json({ ok: true, tracked: false, reason: 'ip_ignored' });
+    }
+
+    const body = req.body || {};
+    const page = String(body.page || '/').split('?')[0].slice(0, 240);
+    if (
+      page.startsWith('/admin') ||
+      page.startsWith('/api') ||
+      STATIC_EXT_REGEX.test(page)
+    ) {
+      return res.status(200).json({ ok: true, tracked: false, reason: 'path_ignored' });
     }
 
     if (!isConnected || !db) {
       return res.status(200).json({ ok: true, tracked: false, reason: 'db_unavailable' });
     }
 
-    const body = req.body || {};
-    const page = String(body.page || '/').slice(0, 240);
-    if (page.startsWith('/admin')) {
-      return res.status(200).json({ ok: true, tracked: false, reason: 'admin_excluded' });
-    }
-
+    const now = new Date();
     const rawRef = String(body.referrer || '').trim();
     const referrer = rawRef ? rawRef.slice(0, 300) : 'Direct';
-    const ipHash = hashVisitorIp(clientIp);
-    const geo = lookupApproxGeo(clientIp);
 
     await db.collection('page_views').insertOne({
-      timestamp: new Date(),
+      timestamp: now,
+      timestampIST: formatIST(now),
       page,
       referrer,
-      ipHash,
-      city: geo.city,
-      country: geo.country,
-      lat: geo.lat,
-      lng: geo.lng,
+      ip: ip || 'unknown',
+      userAgent: ua.slice(0, 300),
     });
 
     return res.status(201).json({ ok: true, tracked: true });
@@ -955,93 +943,125 @@ app.get('/api/admin/visitors', requireAdminAuth, async (req, res) => {
     });
   }
   try {
-    const { startDate, endDate, page, referrer } = req.query;
-    const match = {};
-
-    if (startDate || endDate) {
-      match.timestamp = {};
-      if (startDate) {
-        const s = new Date(`${startDate}T00:00:00.000Z`);
-        if (!Number.isNaN(s.getTime())) match.timestamp.$gte = s;
-      }
-      if (endDate) {
-        const e = new Date(`${endDate}T23:59:59.999Z`);
-        if (!Number.isNaN(e.getTime())) match.timestamp.$lte = e;
-      }
-      if (Object.keys(match.timestamp).length === 0) delete match.timestamp;
-    }
-    if (page && page !== 'all') {
-      match.page = String(page);
-    }
-    if (referrer && referrer !== 'all') {
-      match.referrer = String(referrer);
-    }
-
+    const { startDate, endDate } = req.query;
+    const match = buildDateMatch(startDate, endDate);
     const col = db.collection('page_views');
-    const [groups, allPages, allReferrers] = await Promise.all([
+
+    const todayStart = getTodayISTStart();
+    const sevenDaysAgo = new Date(todayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = new Date(todayStart.getTime() - 29 * 24 * 60 * 60 * 1000);
+
+    const [
+      totalVisits,
+      uniqueIpList,
+      visitsToday,
+      visits7Days,
+      visits30Days,
+      groupedVisitors,
+      topPages,
+      topReferrers,
+    ] = await Promise.all([
+      col.countDocuments(match),
+      col.distinct('ip', match),
+      col.countDocuments({ timestamp: { $gte: todayStart } }),
+      col.countDocuments({ timestamp: { $gte: sevenDaysAgo } }),
+      col.countDocuments({ timestamp: { $gte: thirtyDaysAgo } }),
       col
         .aggregate([
           { $match: match },
           { $sort: { timestamp: -1 } },
           {
             $group: {
-              _id: '$ipHash',
+              _id: '$ip',
               visitCount: { $sum: 1 },
-              city: { $first: '$city' },
-              country: { $first: '$country' },
-              lat: { $first: '$lat' },
-              lng: { $first: '$lng' },
-              lastSeen: { $first: '$timestamp' },
-              visits: {
-                $push: {
-                  page: '$page',
-                  referrer: '$referrer',
-                  timestamp: '$timestamp',
-                },
-              },
+              firstVisit: { $min: '$timestamp' },
+              lastVisit: { $max: '$timestamp' },
+              pages: { $addToSet: '$page' },
             },
           },
-          { $sort: { visitCount: -1, lastSeen: -1 } },
+          { $sort: { lastVisit: -1 } },
           { $limit: 500 },
         ])
         .toArray(),
-      col.distinct('page'),
-      col.distinct('referrer'),
+      col
+        .aggregate([
+          { $match: match },
+          { $group: { _id: '$page', count: { $sum: 1 } } },
+          { $sort: { count: -1 } },
+          { $limit: 10 },
+        ])
+        .toArray(),
+      col
+        .aggregate([
+          { $match: match },
+          { $group: { _id: '$referrer', count: { $sum: 1 } } },
+          { $sort: { count: -1 } },
+          { $limit: 10 },
+        ])
+        .toArray(),
     ]);
-
-    const visitors = groups.map((g) => ({
-      ipHash: g._id,
-      shortId: String(g._id).slice(0, 10),
-      visitCount: g.visitCount,
-      city: g.city || 'Unknown',
-      country: g.country || 'Unknown',
-      lat: g.lat,
-      lng: g.lng,
-      lastSeen: g.lastSeen,
-      visits: (g.visits || []).slice(0, 50),
-    }));
-
-    const totalViews = visitors.reduce((acc, v) => acc + v.visitCount, 0);
-    const mappableVisitors = visitors.filter(
-      (v) => typeof v.lat === 'number' && typeof v.lng === 'number'
-    ).length;
 
     res.json({
       success: true,
-      totalViews,
-      uniqueVisitors: visitors.length,
-      mappableVisitors,
-      geoDbLoaded,
       retentionDays: 60,
-      filters: {
-        pages: allPages.sort(),
-        referrers: allReferrers.sort(),
+      summary: {
+        totalVisits,
+        uniqueIps: uniqueIpList.length,
+        visitsToday,
+        visits7Days,
+        visits30Days,
       },
-      visitors,
+      visitors: groupedVisitors.map((v) => ({
+        ip: v._id,
+        visitCount: v.visitCount,
+        firstVisit: v.firstVisit,
+        lastVisit: v.lastVisit,
+        pages: (v.pages || []).sort(),
+      })),
+      topPages: topPages.map((p) => ({ page: p._id, count: p.count })),
+      topReferrers: topReferrers.map((r) => ({ referrer: r._id, count: r.count })),
     });
   } catch (err) {
     console.error('❌ [Analytics] Error fetching /api/admin/visitors:', err.message);
     res.status(500).json({ success: false, message: 'Failed to load visitor analytics' });
+  }
+});
+
+app.get('/api/admin/visitors/export', requireAdminAuth, async (req, res) => {
+  if (!isConnected || !db) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database is currently unavailable.',
+    });
+  }
+  try {
+    const { startDate, endDate } = req.query;
+    const match = buildDateMatch(startDate, endDate);
+    const docs = await db
+      .collection('page_views')
+      .find(match)
+      .sort({ timestamp: -1 })
+      .limit(5000)
+      .toArray();
+
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = ['Timestamp (IST)', 'IP Address', 'Page URL', 'Referrer', 'User Agent'];
+    const rows = docs.map((d) => [
+      escapeCsv(d.timestampIST || formatIST(new Date(d.timestamp))),
+      escapeCsv(d.ip),
+      escapeCsv(d.page),
+      escapeCsv(d.referrer),
+      escapeCsv(d.userAgent),
+    ]);
+
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    const filename = `godrej_blue_visitors_${new Date().toISOString().slice(0, 10)}.csv`;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(csv);
+  } catch (err) {
+    console.error('❌ [Analytics] Error exporting visitors CSV:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to export CSV' });
   }
 });
 

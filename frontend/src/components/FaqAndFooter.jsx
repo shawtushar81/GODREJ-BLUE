@@ -168,10 +168,9 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
             and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.
           </div>
           <div className="pt-2 small" style={{ color: '#94a3b8', lineHeight: 1.6 }}>
-            <strong className="text-white">Privacy &amp; Analytics Notice:</strong> This site logs page views
-            (timestamp, URL, referrer), a salted SHA-256 hash of your IP address, and approximate city-level location
-            via a local GeoLite2 database. No full IP addresses are stored permanently in analytics, and raw analytics
-            data is automatically deleted after 60 days.
+            <strong className="text-white">Tracking Notice:</strong> This website logs basic page-view analytics
+            (IST timestamp, page URL, referrer, IP address, and browser user agent) to monitor site traffic and
+            security. Known bots are excluded, and raw visitor logs are automatically deleted after 60 days.
           </div>
         </div>
       </footer>
