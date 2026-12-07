@@ -15,10 +15,73 @@ const BREADCRUMB_LABELS = {
   '/rera': 'RERA',
   '/faq': 'FAQ',
   '/blog': 'Blog',
+  '/godrej-blue': 'Godrej Blue Guides',
   '/contact': 'Contact',
   '/thank-you': 'Thank You',
   '/admin': 'Admin',
 };
+
+export function buildClusterArticleJsonLd(article, canonicalUrl) {
+  const url = canonicalUrl || article.canonical || `${SITE_BASE_URL}/godrej-blue/${article.slug}/`;
+  const reraId = article.rera_id || RERA_ID;
+  const graph = [
+    {
+      '@type': 'RealEstateListing',
+      '@id': `${url}#listing`,
+      name: article.title,
+      url,
+      description: article.meta_description || '',
+      datePosted: article.date || '2026-12-07',
+      identifier: {
+        '@type': 'PropertyValue',
+        propertyID: 'WBRERA',
+        value: reraId,
+      },
+    },
+    {
+      '@type': 'SingleFamilyResidence',
+      '@id': `${url}#residence`,
+      name: 'Godrej Blue — 3 & 4 BHK Residences',
+      numberOfRooms: '3, 4',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'BL Saha Road, New Alipore',
+        addressLocality: 'Kolkata',
+        addressRegion: 'West Bengal',
+        addressCountry: 'IN',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Godrej Blue', item: `${SITE_BASE_URL}/godrej-blue/` },
+        { '@type': 'ListItem', position: 3, name: article.title, item: url },
+      ],
+    },
+  ];
+
+  if (Array.isArray(article.faqs) && article.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: article.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.answer,
+        },
+      })),
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
 
 export function buildBlogPostJsonLd(post, canonicalUrl) {
   const url = canonicalUrl || `${SITE_BASE_URL}/blog/${post.slug}`;

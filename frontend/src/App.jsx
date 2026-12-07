@@ -15,6 +15,7 @@ import {
   ContactPage,
 } from './pages/ProjectSectionPages';
 import { BlogListPage, BlogDetailPage } from './pages/BlogPages';
+import { ClusterHubPage, ClusterArticlePage } from './pages/ClusterPages';
 
 export default function App() {
   const navigate = useNavigate();
@@ -34,6 +35,8 @@ export default function App() {
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/blog" element={<BlogListPage />} />
       <Route path="/blog/:slug" element={<BlogDetailPage />} />
+      <Route path="/godrej-blue" element={<ClusterHubPage />} />
+      <Route path="/godrej-blue/:slug" element={<ClusterArticlePage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/thank-you" element={<ThankYouPage onNavigate={navigate} />} />
       <Route path="/thankyou" element={<ThankYouPage onNavigate={navigate} />} />

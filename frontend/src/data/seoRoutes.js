@@ -72,6 +72,12 @@ export const SEO_ROUTES = {
       'Contact the Godrej Properties sales team for Godrej Blue, BL Saha Road, New Alipore enquiries and site visits.',
     canonical: `${SITE_BASE_URL}/contact`,
   },
+  '/godrej-blue': {
+    title: 'Godrej Blue Guides & Knowledge Clusters | Kolkata',
+    description:
+      'Explore 50 in-depth guides on Godrej Blue, BL Saha Road, New Alipore: floor plans, pricing, RERA, connectivity, and NRI buying.',
+    canonical: `${SITE_BASE_URL}/godrej-blue/`,
+  },
   '/thank-you': {
     title: 'Enquiry Received | Godrej Blue New Alipore',
     description:

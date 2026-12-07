@@ -20,6 +20,7 @@ const STATIC_ROUTES = [
   '/rera',
   '/faq',
   '/blog',
+  '/godrej-blue',
   '/contact',
   '/thank-you',
 ];
@@ -83,7 +84,9 @@ async function run() {
     renderRoute,
     buildRouteJsonLd,
     buildBlogPostJsonLd,
+    buildClusterArticleJsonLd,
     publishedBlogs,
+    clustersFull,
   } = mod;
 
   const renderedRoutes = [];
@@ -157,6 +160,56 @@ async function run() {
     console.log(`✅ Pre-rendered ${route} (publish_date: ${post.publish_date})`);
   }
 
+  // Pre-render all 50 SEO cluster articles at /godrej-blue/<slug>
+  for (const article of clustersFull) {
+    const route = `/godrej-blue/${article.slug}`;
+    const appHtml = renderRoute(route);
+    const canonical = article.canonical || `${SITE_BASE_URL}${route}/`;
+    const jsonLd = buildClusterArticleJsonLd(article, canonical);
+
+    let html = injectHeadTags(template, {
+      appHtml,
+      title: article.title,
+      description: article.meta_description,
+      canonical,
+      ogType: 'article',
+      jsonLd,
+    });
+    const safeClusterJson = JSON.stringify(article).replace(/</g, '\\u003c');
+    html = html.replace(
+      '</body>',
+      `  <script id="__CLUSTER_POST_DATA__" type="application/json">${safeClusterJson}</script>\n</body>`
+    );
+
+    const outPath = path.join(distDir, 'godrej-blue', article.slug, 'index.html');
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, html, 'utf8');
+
+    const hasH1 = /<h1[\s>]/i.test(appHtml);
+    const hasRera = appHtml.includes('WBRERA/P/KOL/2024/002211');
+    if (!hasH1 || !hasRera) {
+      throw new Error(`Cluster pre-render verification failed for ${route}`);
+    }
+    renderedRoutes.push(route);
+  }
+  console.log(`✅ Pre-rendered ${clustersFull.length} cluster pages under /godrej-blue/<slug>`);
+
+  // Generate sitemap-godrej-blue.xml
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const clusterSitemapXml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...clustersFull.map((a) => {
+      const loc = a.canonical || `${SITE_BASE_URL}/godrej-blue/${a.slug}/`;
+      return `  <url>\n    <loc>${escapeAttr(loc)}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
+    }),
+    '</urlset>',
+    '',
+  ].join('\n');
+  fs.writeFileSync(path.join(distDir, 'sitemap-godrej-blue.xml'), clusterSitemapXml, 'utf8');
+  fs.writeFileSync(path.resolve(__dirname, '../public/sitemap-godrej-blue.xml'), clusterSitemapXml, 'utf8');
+  console.log(`✅ Generated sitemap-godrej-blue.xml with ${clustersFull.length} URLs`);
+
   // Generate static 404.html for unpublished/unknown blog slugs
   const notFoundHtml = injectHeadTags(template, {
     appHtml: renderRoute('/blog/__not_found__'),
@@ -168,7 +221,6 @@ async function run() {
   });
   fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
 
-  const todayIso = new Date().toISOString().slice(0, 10);
   const sitemapRoutes = renderedRoutes.filter((r) => r !== '/thank-you');
   const sitemapXml = [
     '<?xml version="1.0" encoding="UTF-8"?>',

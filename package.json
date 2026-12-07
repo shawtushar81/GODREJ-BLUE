@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev:frontend": "vite --config frontend/vite.config.js frontend",
-    "build": "node frontend/scripts/build-blogs.mjs && vite build --config frontend/vite.config.js frontend && vite build --config frontend/vite.config.js --ssr frontend/src/entry-server.jsx --outDir frontend/.ssr && node frontend/scripts/prerender.mjs",
+    "build": "node frontend/scripts/build-blogs.mjs && node frontend/scripts/build-clusters.mjs && vite build --config frontend/vite.config.js frontend && vite build --config frontend/vite.config.js --ssr frontend/src/entry-server.jsx --outDir frontend/.ssr && node frontend/scripts/prerender.mjs",
     "preview": "vite preview --config frontend/vite.config.js frontend"
   },
   "engines": {
