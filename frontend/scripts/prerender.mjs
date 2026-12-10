@@ -38,7 +38,8 @@ function setMetaInHtml(html, attrName, attrVal, content) {
   return html.replace('</head>', `  ${tag}\n</head>`);
 }
 
-function injectHeadTags(template, { appHtml, title, description, canonical, ogType, jsonLd }) {
+function injectHeadTags(template, { appHtml, title, description, canonical, ogType, ogImage, jsonLd }) {
+  const resolvedImage = ogImage || 'https://godrejblue.co/assets/blue_image/godrej-blue-banner02.webp';
   let html = template.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
   html = html.replace(
     '<!-- ROUTE_JSON_LD -->',
@@ -50,6 +51,12 @@ function injectHeadTags(template, { appHtml, title, description, canonical, ogTy
   html = setMetaInHtml(html, 'property', 'og:description', description);
   html = setMetaInHtml(html, 'property', 'og:type', ogType);
   html = setMetaInHtml(html, 'property', 'og:url', canonical);
+  html = setMetaInHtml(html, 'property', 'og:site_name', 'Godrej Blue New Alipore');
+  html = setMetaInHtml(html, 'property', 'og:image', resolvedImage);
+  html = setMetaInHtml(html, 'name', 'twitter:card', 'summary_large_image');
+  html = setMetaInHtml(html, 'name', 'twitter:title', title);
+  html = setMetaInHtml(html, 'name', 'twitter:description', description);
+  html = setMetaInHtml(html, 'name', 'twitter:image', resolvedImage);
 
   if (/<link\s+rel="canonical"/i.test(html)) {
     html = html.replace(
@@ -194,6 +201,42 @@ async function run() {
   }
   console.log(`✅ Pre-rendered ${clustersFull.length} cluster pages under /godrej-blue/<slug>`);
 
+  // Compute per-route <lastmod> from source file modification times
+  const srcDir = path.resolve(__dirname, '../src');
+  const mtimeOf = (relPath) => {
+    try {
+      return fs.statSync(path.join(srcDir, relPath)).mtime.toISOString().slice(0, 10);
+    } catch {
+      return new Date().toISOString().slice(0, 10);
+    }
+  };
+  const projectMtime = mtimeOf('data/project.json');
+  const homeMtime = [mtimeOf('pages/HomePage.jsx'), projectMtime].sort().pop();
+  const sectionsMtime = [mtimeOf('pages/ProjectSectionPages.jsx'), projectMtime].sort().pop();
+  const blogIndexMtime = mtimeOf('pages/BlogPages.jsx');
+  const clusterIndexMtime = mtimeOf('pages/ClusterPages.jsx');
+
+  const routeLastmod = new Map([
+    ['/', homeMtime],
+    ['/3-bhk', sectionsMtime],
+    ['/4-bhk', sectionsMtime],
+    ['/floor-plans', sectionsMtime],
+    ['/price-and-payment-plan', sectionsMtime],
+    ['/amenities', sectionsMtime],
+    ['/location', sectionsMtime],
+    ['/rera', sectionsMtime],
+    ['/faq', sectionsMtime],
+    ['/contact', sectionsMtime],
+    ['/blog', blogIndexMtime],
+    ['/godrej-blue', clusterIndexMtime],
+  ]);
+  for (const post of publishedBlogs) {
+    routeLastmod.set(`/blog/${post.slug}`, post.lastmod || post.date || blogIndexMtime);
+  }
+  for (const article of clustersFull) {
+    routeLastmod.set(`/godrej-blue/${article.slug}`, article.lastmod || article.date || clusterIndexMtime);
+  }
+
   // Generate sitemap-godrej-blue.xml
   const todayIso = new Date().toISOString().slice(0, 10);
   const clusterSitemapXml = [
@@ -201,7 +244,8 @@ async function run() {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...clustersFull.map((a) => {
       const loc = a.canonical || `${SITE_BASE_URL}/godrej-blue/${a.slug}/`;
-      return `  <url>\n    <loc>${escapeAttr(loc)}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
+      const lastmod = a.lastmod || a.date || todayIso;
+      return `  <url>\n    <loc>${escapeAttr(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
     }),
     '</urlset>',
     '',
@@ -228,7 +272,8 @@ async function run() {
     ...sitemapRoutes.map((r) => {
       const loc = `${SITE_BASE_URL}${r === '/' ? '/' : r}`;
       const priority = r === '/' ? '1.0' : r.startsWith('/blog/') ? '0.7' : '0.8';
-      return `  <url>\n    <loc>${escapeAttr(loc)}</loc>\n    <lastmod>${todayIso}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;
+      const lastmod = routeLastmod.get(r) || todayIso;
+      return `  <url>\n    <loc>${escapeAttr(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;
     }),
     '</urlset>',
     '',
@@ -236,7 +281,7 @@ async function run() {
 
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
   fs.writeFileSync(path.resolve(__dirname, '../public/sitemap.xml'), sitemapXml, 'utf8');
-  console.log(`✅ Generated sitemap.xml with ${sitemapRoutes.length} URLs (lastmod: ${todayIso})`);
+  console.log(`✅ Generated sitemap.xml with ${sitemapRoutes.length} URLs (per-file lastmod)`);
 
   fs.rmSync(ssrDir, { recursive: true, force: true });
 }

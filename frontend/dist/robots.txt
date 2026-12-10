@@ -5,3 +5,4 @@ Disallow: /api/
 Disallow: /thank-you
 
 Sitemap: https://godrejblue.co/sitemap.xml
+Sitemap: https://godrejblue.co/sitemap-godrej-blue.xml

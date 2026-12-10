@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { SEO_ROUTES, SITE_BASE_URL, truncateSeo } from '../data/seoRoutes';
+import { DEFAULT_OG_IMAGE, SEO_ROUTES, SITE_BASE_URL, truncateSeo } from '../data/seoRoutes';
 import { buildRouteJsonLd } from '../data/structuredData';
 
 function setMetaTag(attrName, attrVal, content) {
@@ -18,6 +18,7 @@ export default function SeoHead({
   customDescription,
   customCanonical,
   customOgType = 'website',
+  customOgImage,
   customJsonLd = null,
   skipTruncate = false,
 }) {
@@ -27,6 +28,7 @@ export default function SeoHead({
   const title = skipTruncate ? rawTitle : truncateSeo(rawTitle, 59);
   const description = skipTruncate ? rawDesc : truncateSeo(rawDesc, 154);
   const canonical = customCanonical || base.canonical || `${SITE_BASE_URL}${routeKey}`;
+  const ogImage = customOgImage || base.ogImage || DEFAULT_OG_IMAGE;
 
   useEffect(() => {
     document.title = title;
@@ -35,6 +37,12 @@ export default function SeoHead({
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:type', customOgType);
     setMetaTag('property', 'og:url', canonical);
+    setMetaTag('property', 'og:site_name', 'Godrej Blue New Alipore');
+    setMetaTag('property', 'og:image', ogImage);
+    setMetaTag('name', 'twitter:card', 'summary_large_image');
+    setMetaTag('name', 'twitter:title', title);
+    setMetaTag('name', 'twitter:description', description);
+    setMetaTag('name', 'twitter:image', ogImage);
 
     let canonicalLink = document.querySelector('link[rel="canonical"]');
     if (!canonicalLink) {
@@ -54,7 +62,7 @@ export default function SeoHead({
     const payload =
       customJsonLd || buildRouteJsonLd(routeKey, title, description, canonical);
     jsonLdScript.textContent = JSON.stringify(payload);
-  }, [routeKey, title, description, canonical, customOgType, customJsonLd]);
+  }, [routeKey, title, description, canonical, customOgType, ogImage, customJsonLd]);
 
   return null;
 }

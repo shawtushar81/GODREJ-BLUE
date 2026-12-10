@@ -5,6 +5,8 @@ export const SITE_BASE_URL =
     ? `https://${projectData.meta.stage_0_authorization.permitted_domain}`
     : 'https://godrejblue.co';
 
+export const DEFAULT_OG_IMAGE = `${SITE_BASE_URL}/assets/blue_image/godrej-blue-banner02.webp`;
+
 export const SEO_ROUTES = {
   '/': {
     title: 'Godrej Blue, BL Saha Road, New Alipore | Kolkata',

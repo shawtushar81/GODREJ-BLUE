@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 import { marked } from 'marked';
+import { injectContextualLinks } from './internalLinker.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
@@ -52,14 +53,18 @@ export function buildClusters() {
   const siteUrl = (cfg.websiteUrl || 'https://godrejblue.co').replace(/\/+$/, '');
   const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
 
+  let totalClusterLinks = 0;
   const fullArticles = metadata.map((item, idx) => {
     const filePath = path.join(clustersDir, item.file_relative);
     const raw = fs.readFileSync(filePath, 'utf8');
+    const lastmod = fs.statSync(filePath).mtime.toISOString().slice(0, 10);
     const { data, content } = matter(raw);
 
     const slug = data.slug || item.slug;
     const rawCanonical = data.canonical || `${siteUrl}/godrej-blue/${slug}/`;
     const canonical = rawCanonical.replace('https://yourdomain.com', siteUrl);
+    const { html: linkedHtml, linksAdded } = injectContextualLinks(renderGfmBody(content));
+    totalClusterLinks += linksAdded;
 
     return {
       id: idx + 1,
@@ -70,10 +75,11 @@ export function buildClusters() {
       cluster: data.cluster || item.cluster,
       category: data.category || item.category || 'Guide',
       date: data.date || '2026-12-07',
+      lastmod,
       rera_id: data.rera_id || 'WBRERA/P/KOL/2024/002211',
       canonical,
       faqs: extractFaqs(content),
-      contentHtml: renderGfmBody(content),
+      contentHtml: linkedHtml,
     };
   });
 
@@ -86,7 +92,7 @@ export function buildClusters() {
   fs.mkdirSync(path.dirname(outPublicJson), { recursive: true });
   fs.writeFileSync(outPublicJson, JSON.stringify(fullArticles, null, 2), 'utf8');
 
-  console.log(`📚 [SEO Clusters] Built ${fullArticles.length} GFM cluster articles from content/godrej-blue-blogs/.`);
+  console.log(`📚 [SEO Clusters] Built ${fullArticles.length} GFM cluster articles from content/godrej-blue-blogs/ (Contextual Links Added: ${totalClusterLinks}).`);
   return fullArticles;
 }
 

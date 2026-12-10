@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { injectContextualLinks } from './internalLinker.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
@@ -226,7 +227,9 @@ export function buildScheduledBlogs() {
     .slice(0, maxPosts);
 
   const parsedPosts = files.map((file, idx) => {
-    const raw = fs.readFileSync(path.join(blogsSourceDir, file), 'utf8');
+    const filePath = path.join(blogsSourceDir, file);
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const lastmod = fs.statSync(filePath).mtime.toISOString().slice(0, 10);
     const replaced = replacePlaceholders(raw, cfg);
     if (/\{\{[^}]+\}\}/.test(replaced)) {
       throw new Error(`Unreplaced placeholder found in ${file}`);
@@ -239,9 +242,13 @@ export function buildScheduledBlogs() {
       meta_title: data.meta_title || data.title || file,
       meta_description: data.meta_description || '',
       slug: data.slug,
-      primary_keyword: data.primary_keyword || '',
+      category: data.category || '',
+      tag: data.tag || '',
+      read_time: data.read_time || '',
+      primary_keyword: data.primary_keyword || data.tag || '',
       secondary_keywords: Array.isArray(data.secondary_keywords) ? data.secondary_keywords : [],
-      publish_date: data.publish_date,
+      publish_date: data.publish_date || todayIST,
+      lastmod,
       body,
     };
   });
@@ -264,10 +271,14 @@ export function buildScheduledBlogs() {
       summary: p.meta_description,
       primary_keyword: p.primary_keyword,
       secondary_keywords: p.secondary_keywords,
-      category: p.primary_keyword ? p.primary_keyword.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Buyer Guide',
+      category:
+        p.category ||
+        (p.primary_keyword ? p.primary_keyword.replace(/\b\w/g, (c) => c.toUpperCase()) : 'Buyer Guide'),
+      tag: p.tag || undefined,
       publish_date: p.publish_date,
       date: p.publish_date,
-      readTime: `${readMins} min read`,
+      lastmod: p.lastmod,
+      readTime: p.read_time || `${readMins} min read`,
       contentHtml: markdownToHtml(p.body, publishedSlugs),
       isScheduledPost: true,
     };
@@ -276,12 +287,47 @@ export function buildScheduledBlogs() {
   // Preserve previously published blogs from existingBlogs.json
   let existingBlogs = [];
   if (fs.existsSync(existingBlogsPath)) {
+    const existingMtime = fs.statSync(existingBlogsPath).mtime.toISOString().slice(0, 10);
     const rawExisting = fs.readFileSync(existingBlogsPath, 'utf8').replace(/^\uFEFF/, '');
-    existingBlogs = JSON.parse(rawExisting);
+    existingBlogs = JSON.parse(rawExisting).map((b) => ({
+      ...b,
+      lastmod: b.lastmod || existingMtime,
+    }));
   }
   const scheduledSlugSet = new Set(scheduledOutput.map((p) => p.slug));
   const mergedExisting = existingBlogs.filter((b) => b.slug && !scheduledSlugSet.has(b.slug));
-  const output = [...scheduledOutput, ...mergedExisting];
+  const rawList = [...scheduledOutput, ...mergedExisting];
+
+  // Ensure every post has a unique, keyword-relevant meta_description
+  const descCounts = new Map();
+  for (const post of rawList) {
+    const key = (post.meta_description || post.summary || '').trim().toLowerCase();
+    if (key) descCounts.set(key, (descCounts.get(key) || 0) + 1);
+  }
+  const seenDescs = new Set();
+
+  let totalContextualLinks = 0;
+  const output = rawList.map((post) => {
+    const { html, linksAdded } = injectContextualLinks(post.contentHtml || '');
+    totalContextualLinks += linksAdded;
+
+    let metaDesc = (post.meta_description || post.summary || '').trim();
+    const normDesc = metaDesc.toLowerCase();
+    const isDuplicate = !metaDesc || (descCounts.get(normDesc) || 0) > 1 || seenDescs.has(normDesc);
+    if (isDuplicate) {
+      const cat = post.category || 'Buyer Guide';
+      const base = `${post.title} — ${cat} for Godrej Blue, BL Saha Road, New Alipore, Kolkata (WBRERA/P/KOL/2024/002211).`;
+      metaDesc = base.length > 155 ? `${base.slice(0, 152).trim()}...` : base;
+    }
+    seenDescs.add(metaDesc.toLowerCase());
+
+    return {
+      ...post,
+      meta_description: metaDesc,
+      summary: post.summary && !isDuplicate ? post.summary : metaDesc,
+      contentHtml: html,
+    };
+  });
 
   fs.mkdirSync(path.dirname(outPublishedJson), { recursive: true });
   fs.writeFileSync(outPublishedJson, JSON.stringify(output, null, 2), 'utf8');
@@ -293,7 +339,7 @@ export function buildScheduledBlogs() {
   fs.writeFileSync(outPublicJson, JSON.stringify(output, null, 2), 'utf8');
 
   console.log(
-    `📅 [Blogs] IST Date: ${todayIST} | Scheduled Due: ${scheduledOutput.length} / ${parsedPosts.length} | Previously Published Preserved: ${mergedExisting.length} | Total Live: ${output.length}`
+    `📅 [Blogs] IST Date: ${todayIST} | Scheduled Due: ${scheduledOutput.length} / ${parsedPosts.length} | Previously Published Preserved: ${mergedExisting.length} | Total Live: ${output.length} | Contextual Links Added: ${totalContextualLinks}`
   );
   return { todayIST, total: parsedPosts.length, published: output };
 }

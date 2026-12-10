@@ -1,6 +1,7 @@
 import projectData from './project.json';
 import publisherConfig from './publisherConfig.json';
 import { SEO_ROUTES, SITE_BASE_URL } from './seoRoutes';
+import { HOMEPAGE_FAQS } from './homepageFaqs';
 
 const RERA_ID = projectData.project.rera.registration_number;
 
@@ -165,59 +166,46 @@ function getUnitSizesForRoute(routeKey) {
   });
 }
 
-function buildFaqEntity() {
-  const unitSummary = projectData.units
-    .map((u) => {
-      const sbua = u.super_built_up_area_sqft;
-      const sbuaStr = typeof sbua === 'object' ? `${sbua.min}–${sbua.max}` : `${sbua}`;
-      return `${u.typology} (RERA Net Carpet: ${u.rera_net_carpet_area_sqft} sq ft, SBUA: ${sbuaStr} sq ft)`;
-    })
-    .join('; ');
+function buildAmenityFeatures() {
+  const seen = new Set();
+  const names = [
+    `${projectData.project.facts.clubhouse_area.name} (${projectData.project.facts.clubhouse_area.label})`,
+    projectData.project.facts.pond_area_acres.label,
+    `Podium Amenities (${projectData.project.facts.podium_amenities_area.value})`,
+  ];
 
+  const groups = Object.values(projectData.amenities || {});
+  for (const group of groups) {
+    for (const item of group.items || []) {
+      if (item && item.name) names.push(item.name);
+    }
+  }
+
+  return names
+    .filter((name) => {
+      if (seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    })
+    .map((name) => ({
+      '@type': 'LocationFeatureSpecification',
+      name,
+      value: true,
+    }));
+}
+
+function buildFaqEntity(url) {
   return {
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: `Where is ${projectData.project.name} located?`,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `${projectData.project.name} is located at ${projectData.project.location}.`,
-        },
+    '@id': `${url}#faq`,
+    mainEntity: HOMEPAGE_FAQS.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
       },
-      {
-        '@type': 'Question',
-        name: 'What is the WBRERA registration number?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `${RERA_ID}, verifiable on ${projectData.project.rera.portal_url}.`,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'What apartment configurations are available in the brochure?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: unitSummary,
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'What is the pricing and possession date?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Pricing and possession date are to be confirmed by Godrej Properties.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How many milestones are in the brochure payment plan?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: `The brochure outlines ${projectData.payment_plan.milestones.length} construction-linked milestones totalling ${projectData.payment_plan.total_percent}%.`,
-        },
-      },
-    ],
+    })),
   };
 }
 
@@ -274,21 +262,32 @@ export function buildRouteJsonLd(routeKey, customTitle, customDescription, custo
       },
       about: {
         '@type': 'Residence',
+        '@id': `${url}#residence`,
         name: `${projectData.project.name} — ${projectData.project.location}`,
+        numberOfUnits: projectData.project.facts.towers.value,
+        additionalProperty: [
+          {
+            '@type': 'PropertyValue',
+            name: 'Towers',
+            value: `${projectData.project.facts.towers.value} towers`,
+          },
+        ],
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'BL Saha Road, New Alipore',
+          streetAddress: '82/1 BL Saha Road, New Alipore',
           addressLocality: 'Kolkata',
           addressRegion: 'West Bengal',
+          postalCode: '700053',
           addressCountry: 'IN',
         },
+        amenityFeature: buildAmenityFeatures(),
         floorSize: getUnitSizesForRoute(routeKey),
       },
     });
   }
 
   if (routeKey === '/' || routeKey === '/faq') {
-    graph.push(buildFaqEntity());
+    graph.push(buildFaqEntity(url));
   }
 
   // Organization schema is emitted ONLY when Stage 0 confirms written authorization details

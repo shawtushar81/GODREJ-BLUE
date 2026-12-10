@@ -24,8 +24,6 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
   const [lastName, setLastName] = useState('');
   const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
-  // DPDP Act 2023: Affirmative, opt-in consent must not be pre-checked (flagged for legal review)
-  const [dpdpConsent, setDpdpConsent] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const requestIdRef = useRef(createRequestId());
@@ -59,10 +57,6 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
       setError('Please enter a valid mobile number (7-15 digits).');
       return;
     }
-    if (!dpdpConsent) {
-      setError('Please provide your consent to submit your enquiry.');
-      return;
-    }
 
     setSubmitting(true);
 
@@ -82,8 +76,6 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
       actionType: isBrochure ? 'brochure' : 'enquiry',
       downloadBrochure: isBrochure,
       download_file_type: isBrochure ? 'brochure' : 'enquiry',
-      whatsappConsent: dpdpConsent,
-      dpdpConsent: dpdpConsent,
       leadRecipient: LEAD_RECIPIENT,
       projCode: 'GODREJ_BLUE_KOL',
       addCode: 'REACT_WEB',
@@ -251,33 +243,6 @@ export default function LeadModal({ isOpen, mode = 'enquiry', onClose, onNavigat
                       required
                     />
                   </div>
-                </div>
-
-                <div className="form-check mb-3">
-                  <input
-                    className="form-check-input"
-                    type="checkbox"
-                    id="dpdpConsentCheck"
-                    checked={dpdpConsent}
-                    onChange={(e) => setDpdpConsent(e.target.checked)}
-                    disabled={submitting}
-                    required
-                  />
-                  <label className="form-check-label small text-dark" htmlFor="dpdpConsentCheck">
-                    I consent to my name and mobile number being shared with the{' '}
-                    <strong>{LEAD_RECIPIENT}</strong> for responding to my enquiry about Godrej Blue via Call, SMS, or WhatsApp. *
-                  </label>
-                </div>
-
-                {/* DPDP Act 2023 Privacy Notice — flagged for legal review */}
-                <div className="p-2 rounded bg-light border small text-muted" style={{ fontSize: '0.75rem', lineHeight: 1.45 }}>
-                  <strong>Privacy Notice (DPDP Act, 2023 — Draft for Legal Review):</strong>{' '}
-                  Data Fiduciary: Website Operator acting for the <strong>{LEAD_RECIPIENT}</strong>. Purpose:
-                  Responding to your property enquiry, sharing project updates, and preventing duplicate/automated
-                  submissions. Basic page-view logs (IST timestamp, page URL, referrer, IP address, user agent) are
-                  automatically deleted after 60 days. You may withdraw consent or request erasure at any time by
-                  contacting the <strong>{LEAD_RECIPIENT}</strong> (Contact address: To be confirmed by Godrej
-                  Properties).
                 </div>
               </div>
 
