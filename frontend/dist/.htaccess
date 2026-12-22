@@ -4,20 +4,32 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteBase /
 
+  # Enforce HTTPS and non-www canonical domain
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://godrejblue.co%{REQUEST_URI} [R=301,L]
+
+  # Strip trailing slash on non-directory URLs (except root)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ https://godrejblue.co/$1 [R=301,L]
+
   # Do not rewrite existing files or directories
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Unpublished or non-existent blog posts must return HTTP 404
-  RewriteRule ^blog/.+ /404.html [R=404,L]
+  # Unpublished or non-existent blog & cluster posts return HTTP 404
+  RewriteRule ^(blog|godrej-blue)/.+ /404.html [R=404,L]
 
-  # SPA fallback to index.html for other React routes
+  # SPA fallback
   RewriteRule ^ index.html [L]
 </IfModule>
 
 <IfModule mod_headers.c>
-  # Short revalidation cache for HTML, JSON, and sitemap so scheduled posts appear on the right day
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
   <FilesMatch "\.(html|json|xml)$">
     Header set Cache-Control "public, max-age=300, must-revalidate"
   </FilesMatch>

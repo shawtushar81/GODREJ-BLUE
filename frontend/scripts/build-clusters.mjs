@@ -53,6 +53,8 @@ export function buildClusters() {
   const siteUrl = (cfg.websiteUrl || 'https://godrejblue.co').replace(/\/+$/, '');
   const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
 
+  const minWords = Number(cfg.minIndexableWordCount || 220);
+
   let totalClusterLinks = 0;
   const fullArticles = metadata.map((item, idx) => {
     const filePath = path.join(clustersDir, item.file_relative);
@@ -61,9 +63,11 @@ export function buildClusters() {
     const { data, content } = matter(raw);
 
     const slug = data.slug || item.slug;
-    const rawCanonical = data.canonical || `${siteUrl}/godrej-blue/${slug}/`;
-    const canonical = rawCanonical.replace('https://yourdomain.com', siteUrl);
-    const { html: linkedHtml, linksAdded } = injectContextualLinks(renderGfmBody(content));
+    // Standardize canonical WITHOUT trailing slash to match sitemap.xml and React routes
+    const canonical = `${siteUrl}/godrej-blue/${slug}`;
+    const renderedHtml = renderGfmBody(content);
+    const plainWordCount = renderedHtml.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+    const { html: linkedHtml, linksAdded } = injectContextualLinks(renderedHtml);
     totalClusterLinks += linksAdded;
 
     return {
@@ -78,6 +82,8 @@ export function buildClusters() {
       lastmod,
       rera_id: data.rera_id || 'WBRERA/P/KOL/2024/002211',
       canonical,
+      wordCount: plainWordCount,
+      isThinStub: plainWordCount < minWords,
       faqs: extractFaqs(content),
       contentHtml: linkedHtml,
     };

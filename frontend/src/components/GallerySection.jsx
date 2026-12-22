@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const GALLERY_ITEMS = [
   { type: 'video', title: 'Project Walkthrough Film', thumb: '/landing_page/assets/img/gallery/yt-video.jpg', src: '/assets/blue_image/godrej-blue-banner02.webp' },
@@ -20,24 +20,34 @@ const GALLERY_ITEMS = [
 export default function GallerySection() {
   const [activeIndex, setActiveIndex] = useState(null);
 
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setActiveIndex(null);
+      if (e.key === 'ArrowRight') setActiveIndex((prev) => (prev + 1) % GALLERY_ITEMS.length);
+      if (e.key === 'ArrowLeft') setActiveIndex((prev) => (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeIndex]);
+
   return (
     <section id="gallery" className="py-5" style={{ backgroundColor: '#f8fafc' }}>
-      <div className="container py-lg-3">
+      <div className="container py-lg-4">
         <div className="text-center mb-4">
-          <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
-            Visual Showcase (14 Visuals)
-          </span>
-          <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
+          <span className="chapter-eyebrow">Chapter 05 • Visual Immersion</span>
+          <h2 className="font-editorial display-6 fw-bold mt-2" style={{ color: '#061838' }}>
             Project Gallery &amp; Walkthrough
           </h2>
+          <p className="text-secondary small mb-0">Click any visual to open full-screen gallery view.</p>
         </div>
 
         <div className="row g-3">
           {GALLERY_ITEMS.map((item, idx) => (
             <div className="col-6 col-md-4 col-lg-3" key={item.title + idx}>
               <div
-                className="position-relative rounded-3 overflow-hidden shadow-sm bg-dark"
-                style={{ cursor: 'pointer', height: '190px' }}
+                className="gallery-tile position-relative rounded-3 overflow-hidden shadow-sm bg-dark"
+                style={{ cursor: 'pointer' }}
                 onClick={() => setActiveIndex(idx)}
               >
                 <img

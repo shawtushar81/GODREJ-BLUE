@@ -38,7 +38,7 @@ function setMetaInHtml(html, attrName, attrVal, content) {
   return html.replace('</head>', `  ${tag}\n</head>`);
 }
 
-function injectHeadTags(template, { appHtml, title, description, canonical, ogType, ogImage, jsonLd }) {
+function injectHeadTags(template, { appHtml, title, description, canonical, ogType, ogImage, jsonLd, robots = 'index, follow' }) {
   const resolvedImage = ogImage || 'https://godrejblue.co/assets/blue_image/godrej-blue-banner02.webp';
   let html = template.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
   html = html.replace(
@@ -47,6 +47,7 @@ function injectHeadTags(template, { appHtml, title, description, canonical, ogTy
   );
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttr(title)}</title>`);
   html = setMetaInHtml(html, 'name', 'description', description);
+  html = setMetaInHtml(html, 'name', 'robots', robots);
   html = setMetaInHtml(html, 'property', 'og:title', title);
   html = setMetaInHtml(html, 'property', 'og:description', description);
   html = setMetaInHtml(html, 'property', 'og:type', ogType);
@@ -104,6 +105,7 @@ async function run() {
     const canonical = seo.canonical || `${SITE_BASE_URL}${route}`;
     const jsonLd = buildRouteJsonLd(route, seo.title, seo.description, canonical);
 
+    const robots = route === '/thank-you' ? 'noindex, nofollow' : 'index, follow';
     const html = injectHeadTags(template, {
       appHtml,
       title: seo.title,
@@ -111,6 +113,7 @@ async function run() {
       canonical,
       ogType: 'website',
       jsonLd,
+      robots,
     });
 
     const outPath =
@@ -171,8 +174,9 @@ async function run() {
   for (const article of clustersFull) {
     const route = `/godrej-blue/${article.slug}`;
     const appHtml = renderRoute(route);
-    const canonical = article.canonical || `${SITE_BASE_URL}${route}/`;
+    const canonical = `${SITE_BASE_URL}${route}`;
     const jsonLd = buildClusterArticleJsonLd(article, canonical);
+    const robots = article.isThinStub ? 'noindex, follow' : 'index, follow';
 
     let html = injectHeadTags(template, {
       appHtml,
@@ -181,6 +185,7 @@ async function run() {
       canonical,
       ogType: 'article',
       jsonLd,
+      robots,
     });
     const safeClusterJson = JSON.stringify(article).replace(/</g, '\\u003c');
     html = html.replace(
@@ -197,7 +202,9 @@ async function run() {
     if (!hasH1 || !hasRera) {
       throw new Error(`Cluster pre-render verification failed for ${route}`);
     }
-    renderedRoutes.push(route);
+    if (!article.isThinStub) {
+      renderedRoutes.push(route);
+    }
   }
   console.log(`✅ Pre-rendered ${clustersFull.length} cluster pages under /godrej-blue/<slug>`);
 
@@ -237,30 +244,20 @@ async function run() {
     routeLastmod.set(`/godrej-blue/${article.slug}`, article.lastmod || article.date || clusterIndexMtime);
   }
 
-  // Generate sitemap-godrej-blue.xml
   const todayIso = new Date().toISOString().slice(0, 10);
-  const clusterSitemapXml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...clustersFull.map((a) => {
-      const loc = a.canonical || `${SITE_BASE_URL}/godrej-blue/${a.slug}/`;
-      const lastmod = a.lastmod || a.date || todayIso;
-      return `  <url>\n    <loc>${escapeAttr(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
-    }),
-    '</urlset>',
-    '',
-  ].join('\n');
-  fs.writeFileSync(path.join(distDir, 'sitemap-godrej-blue.xml'), clusterSitemapXml, 'utf8');
-  fs.writeFileSync(path.resolve(__dirname, '../public/sitemap-godrej-blue.xml'), clusterSitemapXml, 'utf8');
-  console.log(`✅ Generated sitemap-godrej-blue.xml with ${clustersFull.length} URLs`);
+  const publicClusterSitemap = path.resolve(__dirname, '../public/sitemap-godrej-blue.xml');
+  if (fs.existsSync(publicClusterSitemap)) fs.rmSync(publicClusterSitemap, { force: true });
+  const distClusterSitemap = path.join(distDir, 'sitemap-godrej-blue.xml');
+  if (fs.existsSync(distClusterSitemap)) fs.rmSync(distClusterSitemap, { force: true });
 
   // Generate static 404.html for unpublished/unknown blog slugs
   const notFoundHtml = injectHeadTags(template, {
     appHtml: renderRoute('/blog/__not_found__'),
     title: '404 - Page Not Found | Godrej Blue',
     description: 'The requested page could not be found.',
-    canonical: `${SITE_BASE_URL}/blog`,
+    canonical: `${SITE_BASE_URL}/`,
     ogType: 'website',
+    robots: 'noindex, nofollow',
     jsonLd: buildRouteJsonLd('/blog', '404 - Page Not Found', 'The requested page could not be found.'),
   });
   fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8');

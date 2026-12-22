@@ -21,6 +21,7 @@ export default function SeoHead({
   customOgImage,
   customJsonLd = null,
   skipTruncate = false,
+  noIndex = false,
 }) {
   const base = SEO_ROUTES[routeKey] || SEO_ROUTES['/'];
   const rawTitle = customTitle || base.title;
@@ -33,6 +34,7 @@ export default function SeoHead({
   useEffect(() => {
     document.title = title;
     setMetaTag('name', 'description', description);
+    setMetaTag('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:type', customOgType);
@@ -62,7 +64,7 @@ export default function SeoHead({
     const payload =
       customJsonLd || buildRouteJsonLd(routeKey, title, description, canonical);
     jsonLdScript.textContent = JSON.stringify(payload);
-  }, [routeKey, title, description, canonical, customOgType, ogImage, customJsonLd]);
+  }, [routeKey, title, description, canonical, customOgType, ogImage, customJsonLd, noIndex]);
 
   return null;
 }

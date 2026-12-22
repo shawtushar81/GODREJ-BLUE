@@ -3,6 +3,6 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 Disallow: /thank-you
+Disallow: /thankyou
 
 Sitemap: https://godrejblue.co/sitemap.xml
-Sitemap: https://godrejblue.co/sitemap-godrej-blue.xml

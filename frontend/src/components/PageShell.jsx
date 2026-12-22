@@ -20,7 +20,7 @@ export default function PageShell({ children }) {
       <main className="flex-grow-1">
         {typeof children === 'function' ? children(handleOpenModal) : children}
       </main>
-      <footer className="text-white py-5 pb-5 mb-4 mb-lg-0" style={{ backgroundColor: '#001538' }}>
+      <footer className="text-white py-5 pb-5 mb-4 mb-lg-0" style={{ backgroundColor: '#040f24' }}>
         <div className="container">
           <div className="row g-4 align-items-center pb-4 border-bottom border-white border-opacity-25">
             <div className="col-lg-6">
@@ -55,17 +55,20 @@ export default function PageShell({ children }) {
               </button>
               <button
                 type="button"
-                className="btn btn-outline-light btn-sm"
-                onClick={() => navigate('/admin')}
+                className="btn btn-outline-light btn-sm fw-semibold"
+                onClick={() => navigate('/godrej-blue')}
               >
-                Admin
+                Guides
               </button>
             </div>
           </div>
 
           <div className="pt-4 small" style={{ color: '#e2e8f0', lineHeight: 1.7 }}>
             <strong className="text-white">Disclaimer:</strong> Information on this site is based on the official brochure
-            and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.
+            and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.{' '}
+            <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); navigate('/privacy-policy'); }} className="text-white text-decoration-underline ms-1">
+              Privacy Policy
+            </a>
           </div>
           <div className="pt-2 small" style={{ color: '#cbd5e1', lineHeight: 1.6 }}>
             <strong className="text-white">Tracking Notice:</strong> This website logs basic page-view analytics

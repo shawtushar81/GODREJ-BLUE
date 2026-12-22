@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiUrl } from '../config/api';
+import SeoHead from '../components/SeoHead';
 import VisitorTracker from '../components/VisitorTracker';
+import BlogSchedulerPanel from '../components/BlogSchedulerPanel';
 
 const TOKEN_KEY = 'godrej_admin_token';
 
@@ -140,7 +142,11 @@ export default function AdminPage({ onNavigate }) {
   }
 
   function handleExportCsv() {
-    const headers = ['ID', 'Name', 'Phone', 'Email', 'Action', 'Status', 'IP', 'Same IP Count', 'Submitted At', 'Notes'];
+    const headers = [
+      'ID', 'Name', 'Phone', 'Email', 'Action', 'Status', 'IP', 'Same IP Count',
+      'Campaign', 'Source Article', 'Source Slug', 'Placement', 'Preferred Config',
+      'Buying Timeline', 'Preferred Location', 'Consent Timestamp', 'Submitted At', 'Notes',
+    ];
     const rows = leads.map((l) => [
       l.Id || l._id || '',
       l.name || '',
@@ -150,6 +156,14 @@ export default function AdminPage({ onNavigate }) {
       l.status || 'New',
       l.userIPAddress || l.ip || '',
       l.sameIpCount || 1,
+      l.campaignName || '',
+      l.sourceArticleTitle || '',
+      l.sourceArticleSlug || '',
+      l.formPlacement || '',
+      l.preferredConfiguration || '',
+      l.buyingTimeline || '',
+      l.preferredLocation || '',
+      l.consentTimestamp || '',
       l.submitted_at || l.createdAt || '',
       (l.notes || '').replace(/\r?\n/g, ' '),
     ]);
@@ -171,6 +185,7 @@ export default function AdminPage({ onNavigate }) {
         className="min-vh-100 d-flex align-items-center justify-content-center p-3"
         style={{ background: 'linear-gradient(135deg, #001538 0%, #0a3b7a 100%)' }}
       >
+        <SeoHead noIndex routeKey="/admin" />
         <div className="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white" style={{ maxWidth: '420px', width: '100%' }}>
           <div className="text-center mb-4">
             <h4 className="fw-bold mb-1" style={{ color: '#001f4d' }}>Godrej Blue Admin CRM</h4>
@@ -221,6 +236,7 @@ export default function AdminPage({ onNavigate }) {
 
   return (
     <div className="min-vh-100" style={{ backgroundColor: '#f1f5f9' }}>
+      <SeoHead noIndex routeKey="/admin" />
       <header className="text-white py-3 px-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2" style={{ backgroundColor: '#001f4d' }}>
         <div>
           <h5 className="fw-bold mb-0">Godrej Blue — Lead CRM Dashboard</h5>
@@ -255,10 +271,25 @@ export default function AdminPage({ onNavigate }) {
           >
             Visitor Tracker (60d)
           </button>
+          <button
+            type="button"
+            className={`btn btn-sm fw-semibold px-3 ${activeTab === 'blogs' ? 'btn-dark' : 'btn-outline-dark bg-white'}`}
+            onClick={() => setActiveTab('blogs')}
+          >
+            Blog &amp; SEO Scheduler
+          </button>
         </div>
 
         {activeTab === 'visitors' ? (
           <VisitorTracker token={token} />
+        ) : activeTab === 'blogs' ? (
+          <BlogSchedulerPanel
+            token={token}
+            onAuthExpired={() => {
+              sessionStorage.removeItem(TOKEN_KEY);
+              setToken('');
+            }}
+          />
         ) : (
           <>
         {/* KPI Cards */}
@@ -339,7 +370,7 @@ export default function AdminPage({ onNavigate }) {
                   <th>Name</th>
                   <th>Phone</th>
                   <th>Email</th>
-                  <th>Action</th>
+                  <th>Source / Preferences</th>
                   <th>IP Address</th>
                   <th>Status</th>
                   <th>Submitted</th>
@@ -377,6 +408,18 @@ export default function AdminPage({ onNavigate }) {
                           <span className={`badge ${lead.actionType === 'brochure' ? 'bg-info text-dark' : 'bg-primary'}`}>
                             {lead.actionType || 'enquiry'}
                           </span>
+                          {lead.sourceArticleTitle && (
+                            <div className="mt-1 text-muted" style={{ fontSize: '0.75rem', maxWidth: '220px' }}>
+                              <div className="fw-semibold text-dark text-truncate" title={lead.sourceArticleTitle}>
+                                {lead.sourceArticleTitle}
+                              </div>
+                              <div>
+                                {[lead.preferredConfiguration, lead.buyingTimeline, lead.formPlacement]
+                                  .filter(Boolean)
+                                  .join(' • ')}
+                              </div>
+                            </div>
+                          )}
                         </td>
                         <td className={isRed ? 'text-danger fw-bold' : 'text-muted'}>
                           {lead.userIPAddress || lead.ip || 'N/A'}
@@ -443,8 +486,24 @@ export default function AdminPage({ onNavigate }) {
                 <div className="small mb-3">
                   <div><strong>Name:</strong> {selectedLead.name}</div>
                   <div><strong>Phone:</strong> {selectedLead.phone}</div>
-                  <div><strong>Email:</strong> {selectedLead.email}</div>
+                  <div><strong>Email:</strong> {selectedLead.email || '—'}</div>
                   <div><strong>IP:</strong> {selectedLead.userIPAddress || selectedLead.ip || 'N/A'}</div>
+                  {selectedLead.campaignName && (
+                    <div className="mt-2 pt-2 border-top">
+                      <div><strong>Campaign:</strong> {selectedLead.campaignName}</div>
+                      <div><strong>Source Article:</strong> {selectedLead.sourceArticleTitle || '—'}</div>
+                      <div><strong>Slug / Placement:</strong> {selectedLead.sourceArticleSlug || '—'} ({selectedLead.formPlacement || '—'})</div>
+                      <div><strong>Preferred Config:</strong> {selectedLead.preferredConfiguration || '—'}</div>
+                      <div><strong>Buying Timeline:</strong> {selectedLead.buyingTimeline || '—'}</div>
+                      <div><strong>Preferred Location:</strong> {selectedLead.preferredLocation || '—'}</div>
+                      <div>
+                        <strong>Consent Timestamp:</strong>{' '}
+                        {selectedLead.consentTimestamp
+                          ? new Date(selectedLead.consentTimestamp).toLocaleString()
+                          : '—'}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="mb-3">
                   <label className="form-label small fw-semibold">Status</label>

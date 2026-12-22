@@ -58,7 +58,7 @@ export function UnitCategoryPage({ category, routeKey }) {
       {(onOpenModal) => (
         <>
           <SeoHead routeKey={routeKey} />
-          <section className="py-5 bg-light border-bottom">
+          <section className="py-5 page-hero-band border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 {projectData.project.name} {category} Residences — {projectData.project.location}
@@ -98,7 +98,7 @@ export function FloorPlansPage() {
       {(onOpenModal) => (
         <>
           <SeoHead routeKey="/floor-plans" />
-          <section className="py-5 bg-light border-bottom">
+          <section className="py-5 page-hero-band border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 Floor Plans &amp; Unit Sizes — {projectData.project.name}
@@ -123,13 +123,86 @@ export function FloorPlansPage() {
   );
 }
 
+function EmiAndStampDutyCalculator({ onOpenModal }) {
+  const [priceCr, setPriceCr] = useState(2.6);
+  const [downPct, setDownPct] = useState(20);
+  const [rate, setRate] = useState(8.5);
+  const [years, setYears] = useState(20);
+
+  const totalPrice = priceCr * 10000000;
+  const loanAmount = totalPrice * (1 - downPct / 100);
+  const r = rate / 12 / 100;
+  const n = years * 12;
+  const emi = r > 0 ? Math.round((loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)) : 0;
+  // Indicative West Bengal municipal urban stamp duty (7% above ₹1 Cr) + 1% registration + 5% GST (under-construction)
+  const stampAndReg = Math.round(totalPrice * 0.08);
+  const approxGst = Math.round(totalPrice * 0.05);
+
+  const fmtINR = (num) => `₹${Math.round(num).toLocaleString('en-IN')}`;
+
+  return (
+    <div className="card border-0 shadow-sm rounded-4 p-4 mb-5 bg-light">
+      <h2 className="h4 fw-bold mb-1" style={{ color: '#001f4d' }}>
+        EMI &amp; Kolkata Total Cost Estimator
+      </h2>
+      <p className="small text-secondary mb-4">
+        Indicative estimate including 5% under-construction GST and ~8% West Bengal stamp duty &amp; registration. Confirm final cost sheet with sales.
+      </p>
+      <div className="row g-3">
+        <div className="col-md-3">
+          <label className="form-label small fw-semibold">Unit Budget: ₹{priceCr.toFixed(2)} Cr</label>
+          <input type="range" className="form-range" min="2.2" max="5.0" step="0.05" value={priceCr} onChange={(e) => setPriceCr(Number(e.target.value))} />
+        </div>
+        <div className="col-md-3">
+          <label className="form-label small fw-semibold">Down Payment: {downPct}%</label>
+          <input type="range" className="form-range" min="10" max="50" step="5" value={downPct} onChange={(e) => setDownPct(Number(e.target.value))} />
+        </div>
+        <div className="col-md-3">
+          <label className="form-label small fw-semibold">Interest Rate: {rate.toFixed(2)}%</label>
+          <input type="range" className="form-range" min="7.5" max="10.5" step="0.1" value={rate} onChange={(e) => setRate(Number(e.target.value))} />
+        </div>
+        <div className="col-md-3">
+          <label className="form-label small fw-semibold">Tenure: {years} Years</label>
+          <input type="range" className="form-range" min="10" max="30" step="1" value={years} onChange={(e) => setYears(Number(e.target.value))} />
+        </div>
+      </div>
+
+      <div className="row g-3 mt-2">
+        <div className="col-md-4">
+          <div className="p-3 bg-white rounded-3 border h-100">
+            <div className="small text-muted">Estimated Monthly EMI</div>
+            <div className="h4 fw-bold mb-0" style={{ color: '#7a1c38' }}>{fmtINR(emi)}/mo</div>
+          </div>
+        </div>
+        <div className="col-md-4">
+          <div className="p-3 bg-white rounded-3 border h-100">
+            <div className="small text-muted">Est. WB Stamp Duty + Reg (~8%)</div>
+            <div className="h5 fw-bold mb-0" style={{ color: '#001f4d' }}>{fmtINR(stampAndReg)}</div>
+          </div>
+        </div>
+        <div className="col-md-4">
+          <div className="p-3 bg-white rounded-3 border h-100">
+            <div className="small text-muted">Est. GST (5%)</div>
+            <div className="h5 fw-bold mb-0" style={{ color: '#001f4d' }}>{fmtINR(approxGst)}</div>
+          </div>
+        </div>
+      </div>
+      <div className="mt-3">
+        <button type="button" className="btn btn-sm text-white fw-semibold px-4" style={{ backgroundColor: '#002e6e' }} onClick={() => onOpenModal('enquiry')}>
+          Get Exact Tower-Wise Cost Sheet
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function PriceAndPaymentPlanPage() {
   return (
     <PageShell>
       {(onOpenModal) => (
         <>
           <SeoHead routeKey="/price-and-payment-plan" />
-          <section className="py-5 bg-light border-bottom">
+          <section className="py-5 page-hero-band border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 Price &amp; 16-Milestone Payment Plan — {projectData.project.name}
@@ -142,6 +215,7 @@ export function PriceAndPaymentPlanPage() {
           </section>
           <section className="py-5">
             <div className="container">
+              <EmiAndStampDutyCalculator onOpenModal={onOpenModal} />
               <h2 className="h4 fw-bold mb-3" style={{ color: '#001f4d' }}>
                 Construction-Linked Payment Schedule (Brochure Page {projectData.payment_plan.source_page})
               </h2>
@@ -204,7 +278,7 @@ export function AmenitiesPage() {
       {() => (
         <>
           <SeoHead routeKey="/amenities" />
-          <section className="py-5 bg-light border-bottom">
+          <section className="py-5 page-hero-band border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 Amenities at {project.name} — {project.facts.pond_area_acres.label} &amp; {project.facts.clubhouse_area.label}
@@ -249,7 +323,7 @@ export function LocationPage() {
       {() => (
         <>
           <SeoHead routeKey="/location" />
-          <section className="py-5 bg-light border-bottom">
+          <section className="py-5 page-hero-band border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 Location &amp; Connectivity — {project.name}, {project.location}
@@ -289,7 +363,7 @@ export function ReraPage() {
       {() => (
         <>
           <SeoHead routeKey="/rera" />
-          <section className="py-5 bg-light border-bottom">
+          <section className="py-5 page-hero-band border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 WBRERA Registration &amp; Specifications — {project.name}
@@ -376,7 +450,7 @@ export function FaqPage() {
       {() => (
         <>
           <SeoHead routeKey="/faq" />
-          <section className="py-5 bg-light border-bottom">
+          <section className="py-5 page-hero-band border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 Frequently Asked Questions — {projectData.project.name}
@@ -420,7 +494,7 @@ export function ContactPage() {
       {(onOpenModal) => (
         <>
           <SeoHead routeKey="/contact" />
-          <section className="py-5 bg-light border-bottom">
+          <section className="py-5 page-hero-band border-bottom">
             <div className="container">
               <h1 className="display-6 fw-bold mb-2" style={{ color: '#001f4d' }}>
                 Contact Sales Team — {projectData.project.name}

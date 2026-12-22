@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
 const NAV_LINKS = [
   { label: 'Overview', href: '/' },
@@ -16,6 +17,17 @@ const NAV_LINKS = [
 
 export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const location = useLocation();
+  const currentPath = location?.pathname || '/';
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
 
   const handleAnchor = (e, href) => {
     setDrawerOpen(false);
@@ -75,23 +87,32 @@ export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
                 alt="Godrej Blue New Alipore"
                 width="98"
                 height="42"
+                className="navbar-brand-logo"
                 style={{ height: '42px', width: 'auto', objectFit: 'contain' }}
               />
             </a>
           </div>
 
-          <nav className="d-none d-xl-flex align-items-center gap-2">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => handleAnchor(e, item.href)}
-                className="text-white text-decoration-none small fw-medium px-2 py-1"
-                style={{ opacity: 0.94 }}
-              >
-                {item.label}
-              </a>
-            ))}
+          <nav className="d-none d-xl-flex align-items-center gap-1">
+            {NAV_LINKS.map((item) => {
+              const isActive =
+                item.href === '/'
+                  ? currentPath === '/'
+                  : currentPath === item.href || currentPath.startsWith(`${item.href}/`);
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => handleAnchor(e, item.href)}
+                  className={`nav-link-editorial text-white text-decoration-none small fw-medium px-2 py-1 ${
+                    isActive ? 'is-active fw-semibold' : ''
+                  }`}
+                  style={{ opacity: 0.96 }}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="d-flex align-items-center gap-2">
@@ -104,7 +125,7 @@ export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
             </button>
             <button
               type="button"
-              className="btn btn-sm fw-semibold px-3 text-white"
+              className="btn btn-sm fw-semibold px-2 px-sm-3 text-white text-nowrap"
               style={{ backgroundColor: '#7a1c38', borderColor: '#7a1c38' }}
               onClick={() => onOpenModal('enquiry')}
             >
@@ -180,19 +201,6 @@ export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
                 >
                   Download Brochure
                 </button>
-                <a
-                  href="/admin"
-                  onClick={(e) => {
-                    if (onNavigate) {
-                      e.preventDefault();
-                      setDrawerOpen(false);
-                      onNavigate('/admin');
-                    }
-                  }}
-                  className="btn btn-light btn-sm text-muted mt-2"
-                >
-                  Admin CRM Portal
-                </a>
               </div>
             </div>
           </aside>
@@ -239,7 +247,7 @@ export default function NavbarAndDrawer({ onOpenModal, onNavigate }) {
       {/* Sticky Mobile Bottom CTA Bar */}
       <div
         className="d-lg-none fixed-bottom bg-white border-top shadow-lg p-2 d-flex gap-2"
-        style={{ zIndex: 1025 }}
+        style={{ zIndex: 1025, paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom, 0px))' }}
       >
         <button
           type="button"

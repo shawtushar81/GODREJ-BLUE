@@ -15,15 +15,13 @@ export default function MasterPlanSvg({ onOpenModal }) {
 
   return (
     <section id="masterplan-svg" className="py-5 bg-white">
-      <div className="container py-lg-3">
+      <div className="container py-lg-4">
         <div className="text-center mb-4">
-          <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
-            Master Layout Plan (7 Towers)
-          </span>
-          <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
-            Explore Towers T1–T7 &amp; Central Pond
+          <span className="chapter-eyebrow">Chapter 04 • Master Plan</span>
+          <h2 className="font-editorial display-6 fw-bold mt-2" style={{ color: '#061838' }}>
+            Walk the 7 Towers &amp; 0.8-Acre Central Pond
           </h2>
-          <p className="text-muted small">Click any tower on the master plan to inspect views, height, and unit mix.</p>
+          <p className="text-muted small">Click any tower (T1–T7) on the interactive layout to inspect orientation, floors, and unit availability.</p>
         </div>
 
         <div className="row g-4 align-items-center">

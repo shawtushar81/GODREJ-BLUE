@@ -1,9 +1,12 @@
 {
   "websiteUrl": "https://godrejblue.co",
-  "publisherName": "To be confirmed",
-  "publisherRole": "Property information publisher (role to be confirmed)",
-  "agentRera": "To be confirmed",
+  "publisherName": "Godrej Blue Kolkata Advisory (Authorized Channel Partner)",
+  "publisherRole": "Authorized Channel Partner & Real Estate Advisory",
+  "agentRera": "REPLACE_WITH_YOUR_WBRERA_AGENT_ID",
+  "whatsappNumber": "919000000000",
   "contactUrl": "/contact",
   "maxPosts": 40,
-  "publishAllImmediately": true
+  "publishAllImmediately": false,
+  "includeLegacyThinBlogs": false,
+  "minIndexableWordCount": 220
 }

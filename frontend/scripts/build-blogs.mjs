@@ -218,7 +218,8 @@ function replacePlaceholders(text, cfg) {
 export function buildScheduledBlogs() {
   const cfg = JSON.parse(fs.readFileSync(publisherConfigPath, 'utf8'));
   const todayIST = getTodayIST();
-  const maxPosts = Number(cfg.maxPosts || 20);
+  const maxPosts = Number(cfg.maxPosts || 40);
+  const minWords = Number(cfg.minIndexableWordCount || 220);
 
   const files = fs
     .readdirSync(blogsSourceDir)
@@ -253,6 +254,7 @@ export function buildScheduledBlogs() {
     };
   });
 
+  // Strict IST date gate: never publish future-dated posts unless explicitly forced
   const publishAll = cfg.publishAllImmediately === true;
   const duePosts = publishAll
     ? parsedPosts
@@ -278,13 +280,14 @@ export function buildScheduledBlogs() {
       publish_date: p.publish_date,
       date: p.publish_date,
       lastmod: p.lastmod,
+      wordCount,
       readTime: p.read_time || `${readMins} min read`,
       contentHtml: markdownToHtml(p.body, publishedSlugs),
       isScheduledPost: true,
     };
   });
 
-  // Preserve previously published blogs from existingBlogs.json
+  // Load legacy existingBlogs.json to either prune thin doorway pages or record 301 redirects
   let existingBlogs = [];
   if (fs.existsSync(existingBlogsPath)) {
     const existingMtime = fs.statSync(existingBlogsPath).mtime.toISOString().slice(0, 10);
@@ -294,8 +297,29 @@ export function buildScheduledBlogs() {
       lastmod: b.lastmod || existingMtime,
     }));
   }
+
   const scheduledSlugSet = new Set(scheduledOutput.map((p) => p.slug));
-  const mergedExisting = existingBlogs.filter((b) => b.slug && !scheduledSlugSet.has(b.slug));
+  const includeLegacy = cfg.includeLegacyThinBlogs === true;
+  const retiredSlugs = [];
+  const mergedExisting = [];
+
+  for (const b of existingBlogs) {
+    if (!b.slug || scheduledSlugSet.has(b.slug)) continue;
+    const plainText = String(b.contentHtml || '').replace(/<[^>]+>/g, ' ').trim();
+    const wc = plainText ? plainText.split(/\s+/).length : 0;
+    const isBoilerplate = /Guide\s*#\d+/i.test(b.title || '') || wc < minWords;
+
+    if (includeLegacy && !isBoilerplate) {
+      mergedExisting.push({ ...b, wordCount: wc });
+    } else {
+      retiredSlugs.push(b.slug);
+    }
+  }
+
+  // Save retired slugs so backend/server.js can 301-redirect them cleanly to /blog
+  const retiredPath = path.resolve(__dirname, '../src/data/retiredBlogSlugs.json');
+  fs.writeFileSync(retiredPath, JSON.stringify(retiredSlugs, null, 2), 'utf8');
+
   const rawList = [...scheduledOutput, ...mergedExisting];
 
   // Ensure every post has a unique, keyword-relevant meta_description
@@ -339,7 +363,7 @@ export function buildScheduledBlogs() {
   fs.writeFileSync(outPublicJson, JSON.stringify(output, null, 2), 'utf8');
 
   console.log(
-    `📅 [Blogs] IST Date: ${todayIST} | Scheduled Due: ${scheduledOutput.length} / ${parsedPosts.length} | Previously Published Preserved: ${mergedExisting.length} | Total Live: ${output.length} | Contextual Links Added: ${totalContextualLinks}`
+    `📅 [Blogs] IST Date: ${todayIST} | Scheduled Due: ${scheduledOutput.length}/${parsedPosts.length} | Pruned Thin Posts (301→/blog): ${retiredSlugs.length} | Live: ${output.length} | Links Added: ${totalContextualLinks}`
   );
   return { todayIST, total: parsedPosts.length, published: output };
 }

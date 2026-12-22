@@ -22,10 +22,8 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
               />
             </div>
             <div className="col-lg-9">
-              <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
-                Legacy of Trust Since 1897
-              </span>
-              <h2 className="fw-bold mt-2 mb-3" style={{ color: '#001f4d' }}>
+              <span className="chapter-eyebrow">Legacy of Trust Since 1897</span>
+              <h2 className="font-editorial display-6 fw-bold mt-2 mb-3" style={{ color: '#061838' }}>
                 About Godrej Properties
               </h2>
               <p className="text-secondary lh-lg mb-0">
@@ -39,13 +37,11 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="py-5" style={{ backgroundColor: '#f8fafc' }}>
+      <section id="faq" className="py-5" style={{ backgroundColor: 'var(--gb-surface-ivory)' }}>
         <div className="container py-lg-3">
           <div className="text-center mb-4">
-            <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
-              Frequently Asked Questions
-            </span>
-            <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
+            <span className="chapter-eyebrow">Frequently Asked Questions</span>
+            <h2 className="font-editorial display-6 fw-bold mt-2" style={{ color: '#061838' }}>
               Everything You Need to Know
             </h2>
           </div>
@@ -75,8 +71,50 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
         </div>
       </section>
 
+      {/* Bottom Funnel Conversion Banner */}
+      <section
+        className="py-5 text-white"
+        style={{ background: 'linear-gradient(135deg, #0a2558 0%, #061838 60%, #3b0d1e 100%)' }}
+      >
+        <div className="container py-lg-2">
+          <div className="row align-items-center g-4">
+            <div className="col-lg-8">
+              <span
+                className="badge rounded-pill px-3 py-2 mb-2 fw-semibold"
+                style={{ backgroundColor: 'rgba(201, 162, 77, 0.18)', color: '#fde68a', border: '1px solid rgba(201, 162, 77, 0.4)' }}
+              >
+                Final Step • Private Site Tour &amp; Cost Sheet
+              </span>
+              <h2 className="font-editorial display-6 fw-bold text-white mb-2">
+                Ready to Walk the Pondside Residences in Person?
+              </h2>
+              <p className="mb-0" style={{ color: '#dbeafe' }}>
+                Book a guided visit at 82/1 B.L. Saha Road, New Alipore, or download the official brochure with verified 3 &amp; 4 BHK floor plans and 16-milestone payment schedule.
+              </p>
+            </div>
+            <div className="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+              <button
+                type="button"
+                className="btn btn-lg text-white fw-semibold px-4"
+                style={{ backgroundColor: '#7a1c38' }}
+                onClick={() => onOpenModal('enquiry')}
+              >
+                Book Private Site Visit →
+              </button>
+              <button
+                type="button"
+                className="btn btn-lg btn-outline-light fw-semibold px-4"
+                onClick={() => onOpenModal('brochure')}
+              >
+                Get Brochure PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Footer & Exact Disclaimer */}
-      <footer className="text-white py-5 pb-5 mb-4 mb-lg-0" style={{ backgroundColor: '#001538' }}>
+      <footer className="text-white py-5 pb-5 mb-4 mb-lg-0" style={{ backgroundColor: '#040f24' }}>
         <div className="container">
           <div className="row g-4 align-items-center pb-4 border-bottom border-white border-opacity-25">
             <div className="col-lg-6">
@@ -113,23 +151,35 @@ export default function FaqAndFooter({ onOpenModal, onNavigate }) {
                 Blog
               </a>
               <a
-                href="/admin"
+                href="/godrej-blue"
                 onClick={(e) => {
                   if (onNavigate) {
                     e.preventDefault();
-                    onNavigate('/admin');
+                    onNavigate('/godrej-blue');
                   }
                 }}
-                className="btn btn-outline-light btn-sm"
+                className="btn btn-outline-light btn-sm fw-semibold"
               >
-                Admin
+                Guides
               </a>
             </div>
           </div>
 
           <div className="pt-4 small" style={{ color: '#e2e8f0', lineHeight: 1.7 }}>
             <strong className="text-white">Disclaimer:</strong> Information on this site is based on the official brochure
-            and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.
+            and the WBRERA registration, and is subject to change. Official website: godrejproperties.com.{' '}
+            <a
+              href="/privacy-policy"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/privacy-policy');
+                }
+              }}
+              className="text-white text-decoration-underline ms-1"
+            >
+              Privacy Policy
+            </a>
           </div>
           <div className="pt-2 small" style={{ color: '#cbd5e1', lineHeight: 1.6 }}>
             <strong className="text-white">Tracking Notice:</strong> This website logs basic page-view analytics

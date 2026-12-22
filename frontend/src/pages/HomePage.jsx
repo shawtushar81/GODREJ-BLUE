@@ -8,6 +8,7 @@ import MasterPlanSvg from '../components/MasterPlanSvg';
 import GallerySection from '../components/GallerySection';
 import LocationAndCommute from '../components/LocationAndCommute';
 import ReraVaultAndTimeline from '../components/ReraVaultAndTimeline';
+import GuidesSection from '../components/GuidesSection';
 import BlogsSection from '../components/BlogsSection';
 import FaqAndFooter from '../components/FaqAndFooter';
 import LeadModal from '../components/LeadModal';
@@ -34,6 +35,7 @@ export default function HomePage({ onNavigate }) {
         <GallerySection />
         <LocationAndCommute />
         <ReraVaultAndTimeline onOpenModal={handleOpenModal} />
+        <GuidesSection />
         <BlogsSection />
       </main>
       <FaqAndFooter onOpenModal={handleOpenModal} onNavigate={handleNav} />

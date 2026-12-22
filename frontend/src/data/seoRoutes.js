@@ -78,7 +78,7 @@ export const SEO_ROUTES = {
     title: 'Godrej Blue Guides & Knowledge Clusters | Kolkata',
     description:
       'Explore 50 in-depth guides on Godrej Blue, BL Saha Road, New Alipore: floor plans, pricing, RERA, connectivity, and NRI buying.',
-    canonical: `${SITE_BASE_URL}/godrej-blue/`,
+    canonical: `${SITE_BASE_URL}/godrej-blue`,
   },
   '/thank-you': {
     title: 'Enquiry Received | Godrej Blue New Alipore',

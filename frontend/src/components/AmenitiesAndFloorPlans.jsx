@@ -63,22 +63,25 @@ export default function AmenitiesAndFloorPlans({ onOpenModal }) {
 
   return (
     <>
-      {/* Amenities Section */}
-      <section id="amenities" className="py-5" style={{ backgroundColor: '#f8fafc' }}>
-        <div className="container py-lg-3">
+      {/* Chapter 02 — Three Worlds of Living */}
+      <section id="amenities" className="py-5 bg-white">
+        <div className="container py-lg-4">
           <div className="text-center mb-5">
-            <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
-              40+ Curated Lifestyle Experiences
-            </span>
-            <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
-              Amenities Across Pondside, Clubhouse &amp; Podium
+            <span className="chapter-eyebrow">Chapter 02 • Lifestyle Sanctuary</span>
+            <h2 className="font-editorial display-6 fw-bold mt-2" style={{ color: '#061838' }}>
+              Three Worlds: Pondside, Clubhouse &amp; Podium
             </h2>
+            <p className="text-secondary small mx-auto mb-0" style={{ maxWidth: '620px' }}>
+              Over 40 curated experiences thoughtfully separated across water-facing decks, an 18,000 sq.ft. social club, and a vehicle-free landscaped podium.
+            </p>
           </div>
 
           <div className="row g-4">
-            {AMENITY_PILLARS.map((pillar) => (
+            {AMENITY_PILLARS.map((pillar, idx) => {
+              const variantClass = idx === 0 ? 'is-pond' : idx === 1 ? 'is-club' : 'is-podium';
+              return (
               <div className="col-md-4" key={pillar.title}>
-                <div className="card card-interactive h-100 border-0 shadow-sm rounded-4 p-4 text-center">
+                <div className={`card card-interactive amenity-pillar-card ${variantClass} h-100 border-0 shadow-sm rounded-4 p-4 text-center`}>
                   <img
                     src={pillar.image}
                     alt={`${pillar.title} icon at Godrej Blue New Alipore`}
@@ -99,21 +102,23 @@ export default function AmenitiesAndFloorPlans({ onOpenModal }) {
                   </ul>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Floor Plans & Pricing Section */}
-      <section id="floor-plans" className="py-5 bg-white">
-        <div className="container py-lg-3">
+      {/* Chapter 03 — Choose Your Residence */}
+      <section id="floor-plans" className="py-5" style={{ backgroundColor: 'var(--gb-surface-ivory)' }}>
+        <div className="container py-lg-4">
           <div className="text-center mb-4">
-            <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
-              Residences &amp; Configurations
-            </span>
-            <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
-              Floor Plans &amp; Indicative Pricing
+            <span className="chapter-eyebrow">Chapter 03 • Residences &amp; Floor Plans</span>
+            <h2 className="font-editorial display-6 fw-bold mt-2" style={{ color: '#061838' }}>
+              Compare 3 BHK &amp; 4 BHK Brochure Layouts
             </h2>
+            <p className="text-secondary small mx-auto mb-0" style={{ maxWidth: '600px' }}>
+              Select a configuration below to inspect verified RERA Net Carpet Area, Super Built-Up Area, and request the tower-wise cost sheet.
+            </p>
           </div>
 
           <div className="d-flex justify-content-center flex-wrap gap-2 mb-4">
@@ -150,9 +155,14 @@ export default function AmenitiesAndFloorPlans({ onOpenModal }) {
                 />
               </div>
               <div className="col-lg-6 p-4 p-lg-5">
-                <span className="badge bg-primary-subtle text-primary mb-2 px-3 py-2">
-                  {activePlan.label}
-                </span>
+                <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                  <span className="badge bg-primary-subtle text-primary px-3 py-2">
+                    {activePlan.label}
+                  </span>
+                  <span className="badge bg-success-subtle text-success px-2 py-2">
+                    ~67.5% Total RERA Efficiency
+                  </span>
+                </div>
                 <h3 className="fw-bold mb-1" style={{ color: '#001f4d' }}>
                   {activePlan.area}
                 </h3>

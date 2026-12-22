@@ -59,14 +59,15 @@ export default function LocationAndCommute() {
 
   return (
     <section id="location" className="py-5 bg-white">
-      <div className="container py-lg-3">
+      <div className="container py-lg-4">
         <div className="text-center mb-5">
-          <span className="text-uppercase fw-bold small" style={{ color: '#7a1c38', letterSpacing: '1.5px' }}>
-            B.L. Saha Road, New Alipore
-          </span>
-          <h2 className="fw-bold mt-2" style={{ color: '#001f4d' }}>
-            Location Advantage &amp; Commute Matrix
+          <span className="chapter-eyebrow">Chapter 06 • B.L. Saha Road, New Alipore</span>
+          <h2 className="font-editorial display-6 fw-bold mt-2" style={{ color: '#061838' }}>
+            Connected to Everything That Matters in South Kolkata
           </h2>
+          <p className="text-secondary small mx-auto mb-0" style={{ maxWidth: '620px' }}>
+            Minutes from Rabindra Sarobar &amp; Tollygunge Metro, Tollygunge Club, top hospitals, and South Kolkata&apos;s finest schools.
+          </p>
         </div>
 
         <div className="row g-4 mb-5">

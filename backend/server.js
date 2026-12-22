@@ -22,6 +22,74 @@ const AUTH_SECRET =
   crypto.randomBytes(32).toString('hex');
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
+app.set('trust proxy', 1);
+
+// Enforce canonical HTTPS + non-www domain in production
+app.use((req, res, next) => {
+  const host = (req.headers.host || '').toLowerCase();
+  const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+
+  if (IS_PRODUCTION && (host.startsWith('www.') || proto === 'http')) {
+    const cleanHost = host.replace(/^www\./, '');
+    return res.redirect(301, `https://${cleanHost}${req.originalUrl}`);
+  }
+
+  // Baseline security headers
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (IS_PRODUCTION) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  if (req.path.startsWith('/admin') || req.path.startsWith('/api/')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  next();
+});
+
+// Lightweight zero-dependency IP rate limiter
+function createRateLimiter({ windowMs, max, message }) {
+  const hits = new Map();
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of hits.entries()) {
+      if (now > v.resetAt) hits.delete(k);
+    }
+  }, Math.min(windowMs, 60000)).unref();
+
+  return (req, res, next) => {
+    const ip = extractRealIp(req) || 'unknown';
+    const now = Date.now();
+    const record = hits.get(ip);
+    if (!record || now > record.resetAt) {
+      hits.set(ip, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    record.count += 1;
+    if (record.count > max) {
+      return res.status(429).json({ success: false, message });
+    }
+    next();
+  };
+}
+
+const loginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Too many login attempts. Please try again in 15 minutes.',
+});
+const enquiryLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 15,
+  message: 'Too many enquiries submitted. Please wait a few minutes before retrying.',
+});
+const pageviewLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: 'Rate limit exceeded.',
+});
+
 const PROD_ALLOWED_ORIGINS = [
   'https://godrejblue.co',
   'http://godrejblue.co',
@@ -235,10 +303,19 @@ async function getAllLeadsFromMongo() {
 // ==========================================
 // 1. Submit Enquiry / Brochure Download
 // ==========================================
-app.post('/api/enquiry', async (req, res) => {
+app.post('/api/enquiry', enquiryLimiter, async (req, res) => {
   try {
     const body = req.body || {};
     const fd = body.formData || {};
+
+    // Honeypot spam protection
+    if (body.hp_field && String(body.hp_field).trim() !== '') {
+      return res.status(400).json({
+        success: false,
+        savedToDatabase: false,
+        message: 'Invalid submission.',
+      });
+    }
 
     const firstName = (
       body.firstName ||
@@ -333,6 +410,20 @@ app.post('/api/enquiry', async (req, res) => {
       });
     }
 
+    const campaignName = String(body.campaignName || '').trim().slice(0, 120);
+    const consentGranted =
+      body.consent === true ||
+      body.consent === 'true' ||
+      body.dpdpConsent === true ||
+      body.whatsappConsent === true;
+    if (campaignName === 'Godrej Blue Blog Campaign' && !consentGranted) {
+      return res.status(400).json({
+        success: false,
+        savedToDatabase: false,
+        message: 'Please accept the Consent to Contact before submitting.',
+      });
+    }
+
     // Database must be connected before accepting enquiry
     if (!ensureDbConnected(res)) {
       return;
@@ -377,14 +468,8 @@ app.post('/api/enquiry', async (req, res) => {
       });
     }
 
-    const forwardedIp = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    const clientIp = (
-      body.userIPAddress ||
-      fd.userIPAddress ||
-      forwardedIp ||
-      req.socket.remoteAddress ||
-      ''
-    ).trim();
+    // Always derive IP server-side; never trust client body.userIPAddress
+    const clientIp = extractRealIp(req);
 
     const leadId =
       'LEAD_' + Date.now() + '_' + crypto.randomInt(1000, 9999);
@@ -419,7 +504,18 @@ app.post('/api/enquiry', async (req, res) => {
         body.whatsapp_check === true ||
         fd.optIn === 'Yes' ||
         body.optIn === 'Yes',
-      dpdpConsent: body.dpdpConsent === true,
+      dpdpConsent: body.dpdpConsent === true || consentGranted,
+      consentGranted,
+      consentTimestamp: consentGranted ? now : null,
+      campaignName: campaignName || '',
+      sourceArticleTitle: String(body.sourceArticleTitle || '').trim().slice(0, 200),
+      sourceArticleSlug: String(body.sourceArticleSlug || '').trim().slice(0, 140),
+      sourceArticleUrl: String(body.sourceArticleUrl || '').trim().slice(0, 300),
+      primaryKeyword: String(body.primaryKeyword || '').trim().slice(0, 140),
+      formPlacement: String(body.formPlacement || '').trim().slice(0, 60),
+      preferredConfiguration: String(body.preferredConfiguration || '').trim().slice(0, 60),
+      buyingTimeline: String(body.buyingTimeline || '').trim().slice(0, 60),
+      preferredLocation: String(body.preferredLocation || '').trim().slice(0, 100),
       leadRecipient: 'Godrej Properties sales team',
       campaignId: body.addCode || body.Campaign_ID || fd.property?.addCode || '95458',
       projId: body.projCode || body.projid || fd.property?.projCode || 'a1lId000000TNMwIAO',
@@ -571,7 +667,7 @@ app.get('/admin', (req, res) => {
   return res.status(404).json({ error: 'Frontend build not found' });
 });
 
-app.post('/api/admin/login', (req, res) => {
+app.post('/api/admin/login', loginLimiter, (req, res) => {
   const { username, password } = req.body || {};
 
   if (!ADMIN_PASS) {
@@ -721,8 +817,24 @@ app.patch('/api/admin/leads/:id', requireAdminAuth, async (req, res) => {
     const { id } = req.params;
     const { status, notes } = req.body || {};
     const updates = { updatedAt: new Date() };
-    if (status !== undefined) updates.status = String(status);
-    if (notes !== undefined) updates.notes = String(notes);
+    const ALLOWED_STATUSES = new Set([
+      'New',
+      'Contacted',
+      'Site Visit Scheduled',
+      'Negotiation',
+      'Closed',
+      'Invalid',
+    ]);
+    if (status !== undefined) {
+      const cleanStatus = String(status).trim();
+      if (!ALLOWED_STATUSES.has(cleanStatus)) {
+        return res.status(400).json({ success: false, message: 'Invalid lead status.' });
+      }
+      updates.status = cleanStatus;
+    }
+    if (notes !== undefined) {
+      updates.notes = String(notes).slice(0, 2000);
+    }
 
     const result = await db
       .collection('leads')
@@ -790,13 +902,26 @@ app.get('/api/admin/export', requireAdminAuth, async (req, res) => {
       'Phone',
       'Country',
       'WhatsApp Consent',
+      'Campaign',
+      'Source Article',
+      'Source Slug',
+      'Placement',
+      'Preferred Config',
+      'Buying Timeline',
+      'Preferred Location',
+      'Consent Timestamp',
       'Status',
       'Notes',
     ];
 
-    const escapeCsv = (str) => {
-      if (str === null || str === undefined) return '""';
-      return `"${String(str).replace(/"/g, '""')}"`;
+    const escapeCsv = (val) => {
+      if (val === null || val === undefined) return '""';
+      let str = String(val);
+      // Neutralize Excel/Sheets formula injection characters
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
+      return `"${str.replace(/"/g, '""')}"`;
     };
 
     const rows = leads.map((l, idx) => [
@@ -812,6 +937,14 @@ app.get('/api/admin/export', requireAdminAuth, async (req, res) => {
       escapeCsv(l.phone),
       escapeCsv(l.country),
       escapeCsv(l.whatsappConsent ? 'Yes' : 'No'),
+      escapeCsv(l.campaignName || ''),
+      escapeCsv(l.sourceArticleTitle || ''),
+      escapeCsv(l.sourceArticleSlug || ''),
+      escapeCsv(l.formPlacement || ''),
+      escapeCsv(l.preferredConfiguration || ''),
+      escapeCsv(l.buyingTimeline || ''),
+      escapeCsv(l.preferredLocation || ''),
+      escapeCsv(l.consentTimestamp ? new Date(l.consentTimestamp).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : ''),
       escapeCsv(l.status || 'New'),
       escapeCsv(l.notes || ''),
     ]);
@@ -889,7 +1022,7 @@ function buildDateMatch(startDate, endDate) {
   return Object.keys(range).length > 0 ? { timestamp: range } : {};
 }
 
-app.post('/api/analytics/pageview', async (req, res) => {
+app.post('/api/analytics/pageview', pageviewLimiter, async (req, res) => {
   try {
     const ua = (req.headers['user-agent'] || '').toString().trim();
     if (!ua || BOT_UA_REGEX.test(ua)) {
@@ -1044,7 +1177,14 @@ app.get('/api/admin/visitors/export', requireAdminAuth, async (req, res) => {
       .limit(5000)
       .toArray();
 
-    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const escapeCsv = (val) => {
+      if (val === null || val === undefined) return '""';
+      let str = String(val);
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
+      return `"${str.replace(/"/g, '""')}"`;
+    };
     const headers = ['Timestamp (IST)', 'IP Address', 'Page URL', 'Referrer', 'User Agent'];
     const rows = docs.map((d) => [
       escapeCsv(d.timestampIST || formatIST(new Date(d.timestamp))),
@@ -1066,31 +1206,579 @@ app.get('/api/admin/visitors/export', requireAdminAuth, async (req, res) => {
 });
 
 // ==========================================
+// Blog & SEO Scheduler Helpers + Endpoints
+// ==========================================
+const SITE_BASE_URL = 'https://godrejblue.co';
+const DEFAULT_BLOG_OG_IMAGE = `${SITE_BASE_URL}/assets/blue_image/godrej-blue-banner02.webp`;
+
+function getTodayIST() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+function slugifyBlog(input) {
+  return String(input || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 96);
+}
+
+function escapeHtmlAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function extractFaqsFromMarkdown(md) {
+  const faqMatch = String(md || '').match(/##\s+Frequently Asked Questions([\s\S]*)$/i);
+  if (!faqMatch) return [];
+  const faqSection = faqMatch[1];
+  const faqs = [];
+  const regex = /\*\*([^*?\n]+\??)\*\*\s*\r?\n([^\n#][^\r\n]*(?:\r?\n(?!\*\*)[^\n#][^\r\n]*)*)/g;
+  let m;
+  while ((m = regex.exec(faqSection)) !== null) {
+    const q = m[1].trim();
+    const a = m[2].replace(/\s+/g, ' ').trim();
+    if (q && a) faqs.push({ question: q, answer: a });
+  }
+  return faqs;
+}
+
+async function renderBlogMarkdown(md) {
+  const { marked } = await import('marked');
+  marked.setOptions({ gfm: true, breaks: false });
+  const cleaned = String(md || '').replace(/^\s*#\s+[^\r\n]+\r?\n+/, '');
+  let html = marked.parse(cleaned);
+  html = html
+    .replace(
+      /<table>/g,
+      '<div class="table-responsive my-3"><table class="table table-bordered table-striped table-sm align-middle mb-0">'
+    )
+    .replace(/<\/table>/g, '</table></div>')
+    .replace(
+      /<blockquote>/g,
+      '<blockquote class="blockquote border-start border-4 border-primary ps-3 py-1 bg-light rounded-end small">'
+    );
+
+  const plainText = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const wordCount = plainText ? plainText.split(/\s+/).filter(Boolean).length : 0;
+  const readTime = `${Math.max(1, Math.round(wordCount / 200))} min read`;
+  const faqs = extractFaqsFromMarkdown(md);
+  return { contentHtml: html, wordCount, readTime, faqs };
+}
+
+function buildBlogPostJsonLd(post, canonicalUrl) {
+  const graph = [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${canonicalUrl}#article`,
+      headline: post.meta_title || post.title,
+      description: post.meta_description || post.summary || '',
+      datePublished: post.publish_date || post.date,
+      dateModified: post.lastmod || post.publish_date || post.date,
+      wordCount: post.wordCount || undefined,
+      articleSection: post.category || 'Real Estate Guide',
+      keywords: [post.primary_keyword, ...(post.secondary_keywords || [])]
+        .filter(Boolean)
+        .join(', '),
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+      author: {
+        '@type': 'Organization',
+        name: 'Godrej Blue Kolkata Advisory (Authorized Channel Partner)',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Godrej Blue Kolkata Advisory',
+        logo: { '@type': 'ImageObject', url: DEFAULT_BLOG_OG_IMAGE },
+      },
+      image: DEFAULT_BLOG_OG_IMAGE,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_BASE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_BASE_URL}/blog` },
+        { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl },
+      ],
+    },
+  ];
+
+  if (Array.isArray(post.faqs) && post.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: post.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+function setMetaInHtml(html, attrName, attrVal, content) {
+  const regex = new RegExp(`<meta\\s+${attrName}="${attrVal}"\\s+content="[^"]*"\\s*\\/?>`, 'i');
+  const tag = `<meta ${attrName}="${attrVal}" content="${escapeHtmlAttr(content)}" />`;
+  if (regex.test(html)) return html.replace(regex, tag);
+  return html.replace('</head>', `  ${tag}\n</head>`);
+}
+
+function renderBlogSsrHtml(templateHtml, post) {
+  const canonical = `${SITE_BASE_URL}/blog/${post.slug}`;
+  const title = post.meta_title || post.title;
+  const description = post.meta_description || post.summary || '';
+  const jsonLd = buildBlogPostJsonLd(post, canonical);
+
+  const ssrBody = `
+    <div class="container py-5" style="max-width: 860px;">
+      <nav aria-label="breadcrumb" class="mb-3 small">
+        <a href="/">Home</a> / <a href="/blog">Blog</a> / <span>${escapeHtmlAttr(post.title)}</span>
+      </nav>
+      <article>
+        <div class="mb-2 small text-secondary">
+          <span>${escapeHtmlAttr(post.category || 'Buyer Guide')}</span> &bull;
+          <span>Published: ${escapeHtmlAttr(post.publish_date || post.date)}</span> &bull;
+          <span>${escapeHtmlAttr(post.readTime || '4 min read')}</span>
+        </div>
+        <h1 class="h2 fw-bold mb-4">${escapeHtmlAttr(post.title)}</h1>
+        <div class="blog-article-body article-prose prose-limit">${post.contentHtml || ''}</div>
+        <p class="small text-muted mt-4">WBRERA Registration: WBRERA/P/KOL/2024/002211 (rera.wb.gov.in)</p>
+      </article>
+    </div>`;
+
+  let html = templateHtml.replace('<div id="root"></div>', `<div id="root">${ssrBody}</div>`);
+  html = html.replace(
+    '<!-- ROUTE_JSON_LD -->',
+    `<script id="route-jsonld" type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+  );
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(title)}</title>`);
+  html = setMetaInHtml(html, 'name', 'description', description);
+  html = setMetaInHtml(html, 'name', 'robots', 'index, follow');
+  html = setMetaInHtml(html, 'property', 'og:title', title);
+  html = setMetaInHtml(html, 'property', 'og:description', description);
+  html = setMetaInHtml(html, 'property', 'og:type', 'article');
+  html = setMetaInHtml(html, 'property', 'og:url', canonical);
+  html = setMetaInHtml(html, 'name', 'twitter:title', title);
+  html = setMetaInHtml(html, 'name', 'twitter:description', description);
+
+  if (/<link\s+rel="canonical"/i.test(html)) {
+    html = html.replace(
+      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+      `<link rel="canonical" href="${escapeHtmlAttr(canonical)}" />`
+    );
+  } else {
+    html = html.replace('</head>', `  <link rel="canonical" href="${escapeHtmlAttr(canonical)}" />\n</head>`);
+  }
+
+  const safePostJson = JSON.stringify(post).replace(/</g, '\\u003c');
+  html = html.replace(
+    '</body>',
+    `  <script id="__BLOG_POST_DATA__" type="application/json">${safePostJson}</script>\n</body>`
+  );
+  return html;
+}
+
+app.get('/api/blogs', async (req, res) => {
+  if (!isConnected || !db) return res.json({ success: true, blogs: [] });
+  try {
+    const todayIST = getTodayIST();
+    const docs = await db
+      .collection('blogs')
+      .find({ status: { $ne: 'draft' }, publish_date: { $lte: todayIST } })
+      .sort({ publish_date: -1, createdAt: -1 })
+      .project({ contentHtml: 0, contentMarkdown: 0 })
+      .toArray();
+    res.json({ success: true, blogs: docs });
+  } catch (err) {
+    console.error('❌ [Blogs] Error listing public blogs:', err.message);
+    res.json({ success: true, blogs: [] });
+  }
+});
+
+app.get('/api/blogs/:slug', async (req, res) => {
+  if (!isConnected || !db) {
+    return res.status(404).json({ success: false, message: 'Not found' });
+  }
+  try {
+    const slug = slugifyBlog(req.params.slug);
+    const todayIST = getTodayIST();
+    const post = await db.collection('blogs').findOne({
+      slug,
+      status: { $ne: 'draft' },
+      publish_date: { $lte: todayIST },
+    });
+    if (!post) return res.status(404).json({ success: false, message: 'Not found' });
+    res.json({ success: true, blog: post });
+  } catch (err) {
+    console.error('❌ [Blogs] Error fetching blog:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to load blog' });
+  }
+});
+
+app.get('/api/admin/blogs', requireAdminAuth, async (req, res) => {
+  if (!isConnected || !db) {
+    return res.status(503).json({ success: false, message: 'Database unavailable.' });
+  }
+  try {
+    const todayIST = getTodayIST();
+    const docs = await db
+      .collection('blogs')
+      .find({})
+      .sort({ publish_date: -1, createdAt: -1 })
+      .toArray();
+    const enriched = docs.map((d) => ({
+      ...d,
+      liveState:
+        d.status === 'draft'
+          ? 'draft'
+          : d.publish_date && d.publish_date <= todayIST
+          ? 'published'
+          : 'scheduled',
+    }));
+    res.json({ success: true, todayIST, blogs: enriched });
+  } catch (err) {
+    console.error('❌ [Blogs] Error listing admin blogs:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to load blogs' });
+  }
+});
+
+app.post('/api/admin/blogs', requireAdminAuth, async (req, res) => {
+  if (!isConnected || !db) {
+    return res.status(503).json({ success: false, message: 'Database unavailable.' });
+  }
+  try {
+    const body = req.body || {};
+    const title = String(body.title || '').trim();
+    const contentMarkdown = String(body.contentMarkdown || '').trim();
+    if (!title || !contentMarkdown) {
+      return res.status(400).json({ success: false, message: 'Title and article content are required.' });
+    }
+
+    const slug = slugifyBlog(body.slug || title);
+    if (!slug) {
+      return res.status(400).json({ success: false, message: 'A valid URL slug is required.' });
+    }
+
+    const existing = await db.collection('blogs').findOne({ slug });
+    if (existing) {
+      return res.status(409).json({ success: false, message: `Slug "${slug}" already exists.` });
+    }
+
+    const todayIST = getTodayIST();
+    const publishDate = /^\d{4}-\d{2}-\d{2}$/.test(String(body.publish_date || '').trim())
+      ? String(body.publish_date).trim()
+      : todayIST;
+    const status = body.status === 'draft' ? 'draft' : 'scheduled';
+    const metaTitle = String(body.meta_title || title).trim().slice(0, 70);
+    const metaDesc = String(body.meta_description || '').trim().slice(0, 165);
+    const category = String(body.category || 'Buyer Guide').trim();
+    const tag = String(body.tag || '').trim();
+    const primaryKeyword = String(body.primary_keyword || '').trim();
+    const secondaryKeywords = Array.isArray(body.secondary_keywords)
+      ? body.secondary_keywords.map((s) => String(s).trim()).filter(Boolean)
+      : String(body.secondary_keywords || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const { contentHtml, wordCount, readTime, faqs } = await renderBlogMarkdown(contentMarkdown);
+    const now = new Date();
+    const doc = {
+      _id: 'BLOG_' + Date.now() + '_' + crypto.randomInt(100, 999),
+      slug,
+      title,
+      meta_title: metaTitle,
+      meta_description: metaDesc,
+      summary: metaDesc,
+      category,
+      tag: tag || undefined,
+      primary_keyword: primaryKeyword,
+      secondary_keywords: secondaryKeywords,
+      publish_date: publishDate,
+      date: publishDate,
+      lastmod: todayIST,
+      status,
+      contentMarkdown,
+      contentHtml,
+      wordCount,
+      readTime,
+      faqs,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await db.collection('blogs').insertOne(doc);
+    res.status(201).json({ success: true, blog: doc });
+  } catch (err) {
+    console.error('❌ [Blogs] Error creating blog:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to create blog post' });
+  }
+});
+
+app.patch('/api/admin/blogs/:id', requireAdminAuth, async (req, res) => {
+  if (!isConnected || !db) {
+    return res.status(503).json({ success: false, message: 'Database unavailable.' });
+  }
+  try {
+    const { id } = req.params;
+    const existing = await db.collection('blogs').findOne({ _id: id });
+    if (!existing) return res.status(404).json({ success: false, message: 'Blog not found' });
+
+    const body = req.body || {};
+    const title = body.title !== undefined ? String(body.title).trim() : existing.title;
+    const contentMarkdown =
+      body.contentMarkdown !== undefined ? String(body.contentMarkdown).trim() : existing.contentMarkdown;
+    const slug = body.slug !== undefined ? slugifyBlog(body.slug) : existing.slug;
+    if (!title || !contentMarkdown || !slug) {
+      return res.status(400).json({ success: false, message: 'Title, slug, and content are required.' });
+    }
+
+    if (slug !== existing.slug) {
+      const conflict = await db.collection('blogs').findOne({ slug, _id: { $ne: id } });
+      if (conflict) return res.status(409).json({ success: false, message: `Slug "${slug}" already exists.` });
+    }
+
+    const todayIST = getTodayIST();
+    const publishDate =
+      body.publish_date && /^\d{4}-\d{2}-\d{2}$/.test(String(body.publish_date).trim())
+        ? String(body.publish_date).trim()
+        : existing.publish_date;
+    const status = body.status !== undefined ? (body.status === 'draft' ? 'draft' : 'scheduled') : existing.status;
+    const metaTitle =
+      body.meta_title !== undefined ? String(body.meta_title).trim().slice(0, 70) : existing.meta_title;
+    const metaDesc =
+      body.meta_description !== undefined
+        ? String(body.meta_description).trim().slice(0, 165)
+        : existing.meta_description;
+    const secondaryKeywords =
+      body.secondary_keywords !== undefined
+        ? Array.isArray(body.secondary_keywords)
+          ? body.secondary_keywords.map((s) => String(s).trim()).filter(Boolean)
+          : String(body.secondary_keywords || '')
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+        : existing.secondary_keywords || [];
+
+    const { contentHtml, wordCount, readTime, faqs } = await renderBlogMarkdown(contentMarkdown);
+    const updates = {
+      title,
+      slug,
+      meta_title: metaTitle,
+      meta_description: metaDesc,
+      summary: metaDesc,
+      category: body.category !== undefined ? String(body.category).trim() : existing.category,
+      tag: body.tag !== undefined ? String(body.tag).trim() : existing.tag,
+      primary_keyword:
+        body.primary_keyword !== undefined ? String(body.primary_keyword).trim() : existing.primary_keyword,
+      secondary_keywords: secondaryKeywords,
+      publish_date: publishDate,
+      date: publishDate,
+      lastmod: todayIST,
+      status,
+      contentMarkdown,
+      contentHtml,
+      wordCount,
+      readTime,
+      faqs,
+      updatedAt: new Date(),
+    };
+
+    const updated = await db
+      .collection('blogs')
+      .findOneAndUpdate({ _id: id }, { $set: updates }, { returnDocument: 'after' });
+    res.json({ success: true, blog: updated });
+  } catch (err) {
+    console.error('❌ [Blogs] Error updating blog:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to update blog post' });
+  }
+});
+
+app.delete('/api/admin/blogs/:id', requireAdminAuth, async (req, res) => {
+  if (!isConnected || !db) {
+    return res.status(503).json({ success: false, message: 'Database unavailable.' });
+  }
+  try {
+    const result = await db.collection('blogs').deleteOne({ _id: req.params.id });
+    if (!result || result.deletedCount === 0) {
+      return res.status(404).json({ success: false, message: 'Blog not found' });
+    }
+    res.json({ success: true, message: 'Blog deleted' });
+  } catch (err) {
+    console.error('❌ [Blogs] Error deleting blog:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to delete blog post' });
+  }
+});
+
+// ==========================================
 // Frontend Static Serving (when built)
 // ==========================================
 const FRONTEND_DIST = path.join(__dirname, '..', 'frontend', 'dist');
+const RETIRED_SLUGS_PATH = path.join(__dirname, '..', 'frontend', 'src', 'data', 'retiredBlogSlugs.json');
+const REDIRECT_MAP_PATH = path.join(__dirname, '..', 'frontend', 'src', 'data', 'redirects-301-map.json');
+let RETIRED_BLOG_SLUGS = new Set();
+let REDIRECT_MAP = {};
+try {
+  if (fs.existsSync(RETIRED_SLUGS_PATH)) {
+    RETIRED_BLOG_SLUGS = new Set(JSON.parse(fs.readFileSync(RETIRED_SLUGS_PATH, 'utf8')));
+  }
+} catch {
+  RETIRED_BLOG_SLUGS = new Set();
+}
+try {
+  if (fs.existsSync(REDIRECT_MAP_PATH)) {
+    REDIRECT_MAP = JSON.parse(fs.readFileSync(REDIRECT_MAP_PATH, 'utf8'));
+  }
+} catch {
+  REDIRECT_MAP = {};
+}
+
+const VALID_SPA_ROUTES = new Set([
+  '/', '/3-bhk', '/4-bhk', '/floor-plans', '/price-and-payment-plan',
+  '/amenities', '/location', '/rera', '/faq', '/blog', '/godrej-blue',
+  '/contact', '/privacy-policy', '/thank-you', '/thankyou', '/admin',
+]);
 
 if (fs.existsSync(FRONTEND_DIST)) {
-  app.use(express.static(FRONTEND_DIST));
+  // 301-redirect legacy thin blog/cluster URLs to their consolidated flagship pillars
+  app.use((req, res, next) => {
+    const cleanPath = req.path.replace(/\/+$/, '') || '/';
+    const target = REDIRECT_MAP[req.path] || REDIRECT_MAP[cleanPath];
+    if (target && target !== req.path) {
+      return res.redirect(301, target);
+    }
+    next();
+  });
 
-  // Unpublished or unknown /blog/:slug must return HTTP 404
-  app.get('/blog/:slug', (req, res) => {
+  app.use(
+    express.static(FRONTEND_DIST, {
+      redirect: false,
+      setHeaders: (res, filePath) => {
+        if (/\.(html|json|xml)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+        } else if (/\.(js|css|webp|png|jpg|jpeg|svg|woff2?)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+        }
+      },
+    })
+  );
+
+  // Dynamic sitemap.xml combining pre-rendered routes + published MongoDB blogs
+  app.get('/sitemap.xml', async (req, res) => {
+    const staticSitemapPath = path.join(FRONTEND_DIST, 'sitemap.xml');
+    let xml = fs.existsSync(staticSitemapPath)
+      ? fs.readFileSync(staticSitemapPath, 'utf8')
+      : '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n';
+
+    if (isConnected && db) {
+      try {
+        const todayIST = getTodayIST();
+        const dbBlogs = await db
+          .collection('blogs')
+          .find({ status: { $ne: 'draft' }, publish_date: { $lte: todayIST } })
+          .project({ slug: 1, lastmod: 1, publish_date: 1 })
+          .toArray();
+        const extraEntries = dbBlogs
+          .filter((b) => b.slug && !xml.includes(`/blog/${b.slug}<`))
+          .map(
+            (b) =>
+              `  <url>\n    <loc>${SITE_BASE_URL}/blog/${escapeHtmlAttr(b.slug)}</loc>\n    <lastmod>${escapeHtmlAttr(
+                b.lastmod || b.publish_date || todayIST
+              )}</lastmod>\n    <priority>0.7</priority>\n  </url>`
+          );
+        if (extraEntries.length > 0) {
+          xml = xml.replace('</urlset>', `${extraEntries.join('\n')}\n</urlset>`);
+        }
+      } catch {
+        // Fallback to static sitemap
+      }
+    }
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+    return res.send(xml);
+  });
+
+  // Redirect retired thin blog doorway URLs to /blog; serve valid posts (static or MongoDB SSR) or HTTP 404
+  app.get('/blog/:slug', async (req, res) => {
     const slug = String(req.params.slug || '').replace(/[^a-zA-Z0-9_-]/g, '');
     const postHtml = path.join(FRONTEND_DIST, 'blog', slug, 'index.html');
     if (slug && fs.existsSync(postHtml)) {
       res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
       return res.sendFile(postHtml);
     }
-    const notFound = path.join(FRONTEND_DIST, '404.html');
-    if (fs.existsSync(notFound)) {
-      return res.status(404).sendFile(notFound);
+
+    if (slug && isConnected && db) {
+      try {
+        const todayIST = getTodayIST();
+        const dbPost = await db.collection('blogs').findOne({
+          slug,
+          status: { $ne: 'draft' },
+          publish_date: { $lte: todayIST },
+        });
+        if (dbPost) {
+          const templatePath = path.join(FRONTEND_DIST, 'index.html');
+          if (fs.existsSync(templatePath)) {
+            const templateHtml = fs.readFileSync(templatePath, 'utf8');
+            const ssrHtml = renderBlogSsrHtml(templateHtml, dbPost);
+            res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+            return res.send(ssrHtml);
+          }
+        }
+      } catch (err) {
+        console.error('❌ [Blogs] SSR error for /blog/' + slug, err.message);
+      }
     }
-    return res.status(404).send('404 Not Found');
+
+    if (RETIRED_BLOG_SLUGS.has(slug)) {
+      return res.redirect(301, '/blog');
+    }
+    const notFound = path.join(FRONTEND_DIST, '404.html');
+    return fs.existsSync(notFound) ? res.status(404).sendFile(notFound) : res.status(404).send('404 Not Found');
+  });
+
+  // Serve valid cluster pages or HTTP 404 (prevents soft 404s)
+  app.get('/godrej-blue/:slug', (req, res) => {
+    const slug = String(req.params.slug || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    const clusterHtml = path.join(FRONTEND_DIST, 'godrej-blue', slug, 'index.html');
+    if (slug && fs.existsSync(clusterHtml)) {
+      res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+      return res.sendFile(clusterHtml);
+    }
+    const notFound = path.join(FRONTEND_DIST, '404.html');
+    return fs.existsSync(notFound) ? res.status(404).sendFile(notFound) : res.status(404).send('404 Not Found');
   });
 
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/')) return next();
-    res.sendFile(path.join(FRONTEND_DIST, 'index.html'));
+    const normalizedPath = req.path !== '/' ? req.path.replace(/\/+$/, '') : '/';
+    if (normalizedPath !== req.path) {
+      return res.redirect(301, normalizedPath);
+    }
+    const routeHtml =
+      normalizedPath === '/'
+        ? path.join(FRONTEND_DIST, 'index.html')
+        : path.join(FRONTEND_DIST, normalizedPath.slice(1), 'index.html');
+
+    if (fs.existsSync(routeHtml)) {
+      return res.sendFile(routeHtml);
+    }
+    if (VALID_SPA_ROUTES.has(normalizedPath)) {
+      return res.sendFile(path.join(FRONTEND_DIST, 'index.html'));
+    }
+    const notFound = path.join(FRONTEND_DIST, '404.html');
+    return fs.existsSync(notFound) ? res.status(404).sendFile(notFound) : res.status(404).send('404 Not Found');
   });
 } else {
   app.get('/', (req, res) => {
