@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { apiUrl } from '../config/api';
 
 const CATEGORIES = [
@@ -66,8 +66,10 @@ export default function BlogSchedulerPanel({ token, onAuthExpired }) {
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [publishingId, setPublishingId] = useState(null);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [previewPost, setPreviewPost] = useState(null);
+  const editorRef = useRef(null);
 
   const [editingId, setEditingId] = useState(null);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -158,39 +160,72 @@ export default function BlogSchedulerPanel({ token, onAuthExpired }) {
     setStatus(post.status === 'draft' ? 'draft' : 'scheduled');
     setContentMarkdown(post.contentMarkdown || '');
     setMessage({ type: '', text: '' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (editorRef.current) {
+      editorRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   async function handleDelete(post) {
     if (!window.confirm(`Delete "${post.title}"?`)) return;
-    const res = await fetch(apiUrl(`/api/admin/blogs/${encodeURIComponent(post._id)}`), {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.ok) {
-      if (editingId === post._id) resetForm();
-      fetchBlogs();
+    setMessage({ type: '', text: '' });
+    try {
+      const res = await fetch(apiUrl(`/api/admin/blogs/${encodeURIComponent(post._id)}`), {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 401) {
+        if (onAuthExpired) onAuthExpired();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        if (editingId === post._id) resetForm();
+        setMessage({ type: 'success', text: `Deleted "${post.title}".` });
+        fetchBlogs();
+      } else {
+        setMessage({ type: 'danger', text: data.message || `Failed to delete post (HTTP ${res.status}).` });
+      }
+    } catch {
+      setMessage({ type: 'danger', text: 'Network error while deleting post.' });
     }
   }
 
   async function handlePublishNow(post) {
-    const res = await fetch(apiUrl(`/api/admin/blogs/${encodeURIComponent(post._id)}`), {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        status: 'scheduled',
-        publish_date: todayIST || getTodayISTClient(),
-      }),
-    });
-    if (res.ok) {
-      setMessage({
-        type: 'success',
-        text: `"${post.title}" is now published live at /blog/${post.slug}.`,
+    setMessage({ type: '', text: '' });
+    setPublishingId(post._id);
+    try {
+      const res = await fetch(apiUrl(`/api/admin/blogs/${encodeURIComponent(post._id)}`), {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          status: 'scheduled',
+          publish_date: todayIST || getTodayISTClient(),
+        }),
       });
-      fetchBlogs();
+      if (res.status === 401) {
+        if (onAuthExpired) onAuthExpired();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setMessage({
+          type: 'success',
+          text: `"${post.title}" is now published live at /blog/${post.slug}.`,
+        });
+        fetchBlogs();
+      } else {
+        setMessage({
+          type: 'danger',
+          text: data.message || `Failed to publish post (HTTP ${res.status}).`,
+        });
+      }
+    } catch {
+      setMessage({ type: 'danger', text: 'Unable to reach server to publish post.' });
+    } finally {
+      setPublishingId(null);
     }
   }
 
@@ -224,9 +259,13 @@ export default function BlogSchedulerPanel({ token, onAuthExpired }) {
         },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      if (res.status === 401) {
+        if (onAuthExpired) onAuthExpired();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        setMessage({ type: 'danger', text: data.message || 'Failed to save blog post.' });
+        setMessage({ type: 'danger', text: data.message || `Failed to save blog post (HTTP ${res.status}).` });
         return;
       }
       const isLiveNow = status !== 'draft' && publishDate <= todayIST;
@@ -276,6 +315,13 @@ export default function BlogSchedulerPanel({ token, onAuthExpired }) {
 
   return (
     <div className="d-flex flex-column gap-4">
+      {message.text && (
+        <div className={`alert alert-${message.type} py-2 small mb-0 d-flex justify-content-between align-items-center`}>
+          <span>{message.text}</span>
+          <button type="button" className="btn-close btn-sm" aria-label="Close" onClick={() => setMessage({ type: '', text: '' })} />
+        </div>
+      )}
+
       <div className="card border-0 shadow-sm rounded-3 bg-white overflow-hidden">
         <div className="p-3 border-bottom d-flex justify-content-between align-items-center">
           <h6 className="fw-bold mb-0" style={{ color: '#001f4d' }}>
@@ -362,9 +408,10 @@ export default function BlogSchedulerPanel({ token, onAuthExpired }) {
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-success py-0 px-2"
+                            disabled={publishingId === b._id}
                             onClick={() => handlePublishNow(b)}
                           >
-                            Publish Now
+                            {publishingId === b._id ? 'Publishing...' : 'Publish Now'}
                           </button>
                         )}
                         <button
@@ -384,7 +431,7 @@ export default function BlogSchedulerPanel({ token, onAuthExpired }) {
         </div>
       </div>
 
-      <div className="row g-4">
+      <div className="row g-4" ref={editorRef}>
         <div className="col-lg-8">
           <div className="card border-0 shadow-sm rounded-3 p-4 bg-white">
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
